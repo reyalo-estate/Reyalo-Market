@@ -1,0 +1,13 @@
+.pay{margin:16px 0 22px;border:1px solid #cbe6d3;border-radius:18px;background:linear-gradient(125deg,#f3fff0,#f7fcfa);padding:14px;container-type:inline-size}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:16px;text-align:center}
+.scan{display:grid;gap:8px;justify-items:center;font-size:14px}
+.scan svg{width:100%;max-width:220px;height:auto;border:1px solid #d7e9dc;border-radius:12px}
+.mobile small{font-weight:700;letter-spacing:.06em;font-size:11px}
+.pay .mobile button{display:block;width:100%;margin:10px 0 0;padding:13px 6px;background:linear-gradient(110deg,#075d31,#16803a);box-shadow:0 4px 12px #07633224}
+.mobile span{margin-left:5px}
+.pay p{font-size:13px;color:#46624e;margin:8px 0 0}
+.picker{margin-top:16px;padding-top:14px;border-top:1px solid #cbe6d3}
+.apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pay .apps a,.pay .apps button{flex:1 0 118px;display:block;text-align:center;background:white;color:#095a30;border:1px solid #b6d5bd;padding:12px 6px;border-radius:10px;font-size:14px;font-weight:650;text-decoration:none;margin:0}
+.pay .apps :is(a,button):hover{border-color:#087038;background:#ecfbe8}
+@container (max-width:360px){.row{grid-template-columns:1fr;gap:12px}.mobile small{display:none}.pay .mobile button{margin:0}}

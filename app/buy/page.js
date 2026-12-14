@@ -2,6 +2,7 @@
 import {useDialog} from '../../components/ActionDialog';
 import {useState,useEffect} from 'react';
 import {whatsappUrl} from '../../lib/contact';
+import UpiOptions from './UpiOptions';
 import AuthForm from '../dashboard/AuthForm';
 import s from '../../components/Payments.module.css';
 
@@ -81,8 +82,8 @@ export default function Buy({searchParams:q}){
           <small>RESERVED · {Math.floor(left/60)}:{String(left%60).padStart(2,'0')}</small>
           <h2>Pay ₹{total} to {order.store}</h2>
           <strong>{order.upiId}</strong>
-          <p>Check the payee in your UPI app. Include order #{order._id} in the note. Pay once only.</p>
-          <a className={s.link} href={'upi://pay?pa='+encodeURIComponent(order.upiId)+'&pn='+encodeURIComponent(order.store)+'&am='+total.toFixed(2)+'&cu=INR&tn='+order._id}>Open UPI app ↗</a>
+          <p>Pay once only. Return here with the UTR after payment.</p>
+          <UpiOptions key={order._id} order={order}/>
           <h3>Already paid?</h3>
           <form onSubmit={e=>send(e,'submit')}>
             <label>UTR / UPI reference<input required name="utr" inputMode="numeric" pattern="[0-9]{12}" placeholder="12 digits" autoComplete="off"/></label>
