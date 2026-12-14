@@ -1,0 +1,25 @@
+.dialog {
+  border:0;
+  border-radius:22px;
+  padding:0;
+  width:min(420px,92vw);
+  max-height:90dvh;
+  color:#123626;
+  box-shadow:0 24px 90px #00281233;
+}
+.dialog::backdrop {background:#031f17a6;backdrop-filter:blur(4px)}
+body:has(.dialog[open]) {overflow:hidden}
+.dialog .close,.dialog .back {background:white;color:#175336;margin:0;padding:8px 14px}
+.dialog .close {position:absolute;right:6px;top:6px;font-size:24px;line-height:1}
+.dialog .back {margin:6px 0 0 6px}
+.dialog section[data-register] {margin:0;border:0;box-shadow:none;padding:14px 26px 24px}
+.dialog section[data-register] form {grid-template-columns:1fr}
+.choice {display:grid;padding:36px 28px 28px;text-align:center;gap:12px}
+.choice img {margin:auto}
+.choice h2,.choice p,.choice button {margin:0}
+.choice p {margin-bottom:8px;overflow-wrap:anywhere;color:#476551}
+.choice button {padding:12px;font-weight:650;border-radius:10px}
+.choice button:nth-of-type(2) {background:white;color:#086234;border:1px solid #147c44}
+.choice button:last-of-type {background:#eff8e9;color:#085933}
+.choice button:hover {background:#06451f;color:white}
+.choice small {color:#506957;line-height:1.5}

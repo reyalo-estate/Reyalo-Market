@@ -1,0 +1,96 @@
+.shell,.gate {background:#f5f9f6;color:#132d24;min-height:100vh;font:14px/1.45 system-ui,sans-serif}
+.shell {display:grid;grid-template-columns:clamp(208px,17vw,268px) minmax(0,1fr)}
+.shell button,.shell select {display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;font-weight:600;font-size:13px;white-space:nowrap;padding:9px 12px;background:#edf7ef;color:#086039;border:0;cursor:pointer}
+.shell button:hover,.shell button:focus-visible,.shell .primary,.side button[aria-current] {background:#09683d;color:white}
+.shell button:disabled {opacity:.6;cursor:default}
+.shell button,.shell a {transition:background .18s,color .18s}
+.shell h1,.shell h2,.shell p {margin:0}
+.shell h1 {font-size:clamp(21px,1.8vw,32px);letter-spacing:-.04em}
+.shell h2 {font-size:17px;letter-spacing:-.03em}
+.shell small,.shell p {color:#597268}
+.shell small {font-size:12px}
+.shell p {padding:18px 0}
+.side {background:white;border-right:1px solid #dfebe2;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;overflow:auto}
+.logo {display:flex;align-items:center;justify-content:center;gap:5px;font-size:clamp(18px,1.45vw,24px);font-weight:800;letter-spacing:-.055em;min-height:72px;border-bottom:1px solid #dfebe2}
+.logo img {width:2.7em}
+.logo b {color:#349209}
+.side nav {display:grid;gap:6px;padding:24px 14px}
+.side button {justify-content:start;gap:14px;background:white;color:#284737;font-size:14px;padding:12px 15px}
+.shell em {background:#e2f6e9;padding:4px 9px;font-size:12px;color:#13683d;font-weight:650;font-style:normal;border-radius:10px;white-space:nowrap;margin-left:auto}
+.promo {background:#edf9e6 url('/footer-leaves.svg') top left/45% auto no-repeat;margin:auto 15px 20px;text-align:center;padding:30px 14px 20px;border-radius:16px}
+.promo img {mix-blend-mode:multiply}
+.promo a,.bar a,.gate a {color:#086435;font-weight:700}
+.bar,.heading,.row,.seller,.bar strong,.bar label,.legend,.breakdown {display:flex;align-items:center;gap:12px}
+.bar {background:white;border-bottom:1px solid #dfeae3;min-height:72px;padding:12px 2vw}
+.bar label {flex:1;max-width:540px;border:1px solid #d6e5dc;border-radius:10px;padding-left:12px;margin-right:auto;color:#597268;min-width:0}
+.bar input {min-width:0;background:transparent;flex:1;border:none;padding:10px 4px}
+.bar strong b,.metrics i {display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#116e40;color:white;font-weight:700}
+.content {display:grid;gap:18px;padding:22px 2vw;grid-template-columns:minmax(0,1fr)}
+.heading,.row {justify-content:space-between;flex-wrap:wrap}
+.shell select {background:white;border:1px solid #d9e6dd;color:#243a30}
+.metrics,.charts,.lower {display:grid;gap:16px}
+.metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+.panel {border:1px solid #dfeae2;border-radius:16px;box-shadow:0 4px 12px #163f2510;padding:17px;background:white;min-width:0}
+.metrics section {display:flex;gap:14px;font-weight:600;font-size:13px}
+.metrics i {background:#e2f8eb;color:#107842;border-radius:13px;width:46px;height:46px;flex:none}
+.metrics i svg {width:26px;height:26px}
+.metrics section:nth-child(2) i {background:#ebf6ce;color:#557b16}
+.metrics section:nth-child(3) i {background:#fff1d4;color:#a76710}
+.metrics strong {display:block;font-size:clamp(21px,1.85vw,34px);letter-spacing:-.045em;overflow-wrap:anywhere}
+.metrics small {font-weight:400}
+.charts {grid-template-columns:1.6fr 1.15fr minmax(198px,.8fr)}
+.chart {display:block;width:100%;height:148px}
+.breakdown {justify-content:space-evenly;margin-top:28px;flex-wrap:wrap}
+.ring {display:grid;place-items:center;border-radius:50%;width:clamp(110px,9vw,160px);aspect-ratio:1}
+.ring b {display:grid;align-content:center;text-align:center;background:white;width:74%;aspect-ratio:1;border-radius:50%;font-size:23px}
+.legend {font-size:12px;gap:6px;margin:10px 0}
+.legend i {width:9px;height:9px;border-radius:50%}
+.legend b {margin-left:auto;padding-left:5px}
+.shell .quick {width:100%;margin-top:10px;justify-content:flex-start}
+.quick:nth-child(3) {background:#eff7db}
+.quick:nth-child(4) {background:#fff4d9;color:#865909}
+.lower {grid-template-columns:1.55fr 1fr}
+.scroll {overflow:auto;margin-top:14px}
+.shell table {width:100%;border-collapse:collapse;text-align:left;white-space:nowrap;font-size:13px}
+.shell th,.shell td {border-bottom:1px solid #edf2eb;padding:13px 9px}
+.shell th {background:#f3f8f4;color:#405c4c;font-size:12px}
+.seller {padding:8px 0;border-bottom:1px solid #edf2eb;font-weight:600}
+.seller small {display:block;font-weight:400}
+.seller img,.seller i {height:41px;width:41px;border-radius:9px;object-fit:contain;flex:none}
+.seller i {background:url('/catalog.png') no-repeat;background-size:400%}
+.gate {display:grid;place-items:center;padding:20px}
+.gate section {text-align:center;padding:38px;background:white;border:1px solid #dcebdc;border-radius:20px;max-width:430px}
+.gate a {display:block;padding:12px}
+.gate a:first-of-type {background:#076938;color:white;border-radius:10px}
+@media(max-width:1220px){
+ .charts {grid-template-columns:1.25fr 1fr}
+ .charts section:last-child {grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+ .shell .quick {width:auto;margin:0}
+ .metrics section {flex-direction:column;gap:6px}
+ .lower {grid-template-columns:1fr}
+}
+@media(max-width:950px){
+ .shell {display:block}
+ .side {height:auto;position:static}
+ .side nav {display:flex;overflow:auto;padding:8px}
+ .logo {min-height:52px}
+ .promo,.bar strong span {display:none}
+ .metrics,.charts {gap:10px}
+}
+@media(max-width:700px){
+ .content {padding:16px 12px;gap:12px}
+ .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .charts {grid-template-columns:minmax(0,1fr)}
+ .bar {gap:6px}
+ .bar strong {display:none}
+ .panel {padding:12px}
+ .heading .row {gap:5px}
+ .shell select,.shell button {padding:9px;font-size:12px}
+ .charts section:last-child {display:grid;grid-template-columns:1fr 1fr}
+ .charts section:last-child h2 {grid-column:1/-1}
+ .shell .quick {white-space:normal;text-align:left}
+}
+.product {display:flex;align-items:center;gap:12px;font-weight:600}
+.product i,.product img {width:46px;height:46px;border-radius:10px;object-fit:contain}
+.product i {background:url('/catalog.png') no-repeat;background-size:400%}
+.panel a:hover .product {color:#087441;text-decoration:underline}

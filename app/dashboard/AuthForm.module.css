@@ -1,0 +1,114 @@
+﻿.card {
+  width:100%;
+  max-width:420px;
+  margin:clamp(16px,4vw,60px) auto;
+  padding:clamp(20px,4vw,34px);
+  background:white;
+  border:1px solid #dcebdc;
+  border-radius:20px;
+  box-shadow:0 10px 36px #06451f0e;
+}
+.card h1 {color:var(--deep);margin:0;text-align:center;font-size:28px}
+.card form {margin:24px 0;gap:16px}
+.card label {display:grid;gap:6px;font-size:14px;font-weight:600}
+.card input,.card select {width:100%;min-width:0;font-size:16px;font-weight:400;background:white}
+.card small {font-weight:400}
+.password {display:grid;gap:6px;min-width:0;font-size:14px}
+.field {position:relative}
+.card .field input[name="password"] {padding-right:48px}
+.card .field input::-ms-reveal {display:none}
+.card .field button {
+  position:absolute;
+  inset:2px 2px 2px auto;
+  width:42px;
+  display:grid;
+  place-items:center;
+  padding:0;
+  color:var(--deep);
+  background:transparent;
+}
+.card span {color:#a32020;font-size:14px}
+.card button {margin:0;padding:12px;font-weight:650}
+.card button:hover:not(:disabled) {background:var(--deep);color:white}
+.card :focus-visible {outline:2px solid var(--green);outline-offset:2px}
+.switcher {border-top:1px solid #dcebdc;padding-top:18px;text-align:center;font-size:14px}
+.switcher button {display:block;width:100%;margin-top:10px;border:1px solid var(--green);background:#f6fff3;color:var(--deep)}
+
+main:has(> .card) {
+  /* Subtract the announcement, header gap, and toolbar. */
+  min-height:calc(100vh - 110px);
+  min-height:calc(100dvh - 110px);
+  display:grid;
+  align-items:center;
+  position:relative;
+  isolation:isolate;
+  overflow:clip;
+  background:#e0edcf;
+}
+.card[data-register="true"] {
+  max-width:840px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 18px 54px #18381624;
+  margin:4px auto;
+  padding:clamp(20px,3vw,40px);
+}
+.card[data-register="true"] form {
+  margin:16px 0;
+  gap:14px 22px;
+  align-items:start;
+}
+.card[data-register="true"] form > :is(button,span) {grid-column:1/-1}
+.card[data-register="true"] .switcher {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding-top:12px;
+}
+.card[data-register="true"] .switcher button {
+  margin:0;
+  width:auto;
+  padding:7px 20px;
+}
+@media(min-width:640px) {
+  .card[data-register="true"] form {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card[data-register="true"] :is(input,select) {height:44px;padding:8px 12px}
+}
+
+main:has(> .card[data-register="false"]) {
+  background:#e7edd5;
+}
+main:has(> .card)::before {
+  content:"";
+  position:absolute;
+  inset:-8px;
+  z-index:-1;
+  filter:blur(3px);
+  background:url('/register-bg.png') center bottom / cover no-repeat;
+}
+main:has(> .card[data-register="false"])::before {
+  background-image:url('/login-bg.png');
+}
+.card[data-register="false"] {
+  margin:12px auto;
+  background:rgba(255,255,255,.95);
+  border-color:#ffffffd9;
+  box-shadow:0 18px 54px #18381624;
+}
+@media(max-width:680px) {
+  main:has(> .card[data-register="false"]) {
+    padding-block:36px 72px;
+  }
+  main:has(> .card[data-register="false"])::before {background-position:20% bottom}
+}
+@media(max-width:639px) {
+  main:has(> .card[data-register="true"])::before {
+    background-position:95% bottom;
+  }
+  main:has(> .card[data-register="true"]) {
+    padding-block:32px 60px;
+  }
+}
+.card input[name="code"] {text-align:center;letter-spacing:.35em;font-size:22px;font-weight:650}
+.card p {line-height:1.5;color:#3c5646;font-size:14px}

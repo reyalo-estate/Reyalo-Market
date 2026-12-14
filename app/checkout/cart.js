@@ -1,0 +1,18 @@
+import { whatsappUrl } from '../../lib/contact.js';
+﻿export const money = value => '₹' + value.toLocaleString('en-IN');
+export const pieces = items => items.reduce((n,item)=>n+item.qty,0);
+export const total = items => items.reduce((n,item)=>n+item.price*item.qty,0);
+
+export function enquiryLink(items, question) {
+  const lines = items.map((item,index) =>
+    (index+1)+'. '+item.name+(item.sample?' (sample)':'')+
+    ' — '+item.qty+' × '+money(item.price)+' = '+money(item.qty*item.price)
+  );
+  const text = [
+    'Hello Reyalo Market, please confirm availability and delivery for my cart.',
+    '', ...lines, '',
+    'Products: '+items.length+' | Quantity: '+pieces(items),
+    'Estimated total: '+money(total(items)), question.trim()
+  ].join('\n').trim();
+  return whatsappUrl+'?text='+encodeURIComponent(text);
+}

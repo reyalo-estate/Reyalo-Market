@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 90" preserveAspectRatio="none">
+<path fill="#f2fbe8" d="M0 40Q120 115 330 51T700 57T1010 40T1260 56T1440 12V90H0"/>
+<path fill="#e1f6be" opacity=".7" d="M0 90V47Q95 36 218 90M930 90Q1010 24 1170 71T1440 6V90"/>
+<path fill="#c9ee89" opacity=".55" d="M0 90V23L110 90M1210 90Q1280 54 1440 14V90"/>
+</svg>

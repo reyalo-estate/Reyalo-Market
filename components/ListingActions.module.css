@@ -1,0 +1,22 @@
+.controls,.buttons {display:flex;flex-wrap:wrap;gap:6px}
+.controls {grid-column:1/-1;min-width:210px;max-width:410px}
+div.controls button {font-size:12px;padding:7px 10px;background:#eaf6ee;color:#075932}
+div.controls button[data-action=Approve],div.controls button[data-action=Resume] {background:#08753c;color:white}
+div.controls button[data-action=Pause] {background:#fff3dd;color:#865108}
+div.controls button[data-action=Delete] {background:#fff0ee;color:#a52c1a}
+div.controls button:enabled:hover {filter:brightness(.92)}
+.modal {width:min(94vw,510px);max-height:88dvh;padding:24px;border:none;border-radius:18px;color:#113928;overflow-wrap:anywhere}
+.modal::backdrop {background:#052a1d99;backdrop-filter:blur(3px)}
+.modal form,.modal label {display:grid;gap:8px;margin:0;min-width:0}
+.modal form {gap:14px;grid-template-columns:minmax(0,1fr)}
+.modal h2,.modal p {margin:0}
+.modal h2 {font-size:21px}
+.modal p {white-space:pre-line}
+.modal img,.tile {width:140px;height:140px;border-radius:14px;object-fit:contain;justify-self:center}
+.tile {background:url('/catalog.png') no-repeat;background-size:400%}
+.modal label {font-size:14px;font-weight:650}
+.modal input,.modal select,.modal textarea {min-width:0;font-weight:400}
+.modal [role=alert] {color:#ac3020}
+.buttons {justify-content:flex-end}
+.buttons button:first-child {background:#edf5ef;color:#10502d}
+.buttons button[data-action=Delete] {background:#ab3025}

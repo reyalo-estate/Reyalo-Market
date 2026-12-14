@@ -1,0 +1,57 @@
+main:has(> .account) {background:#f4f9f4}
+.account {max-width:1180px;margin:6px auto 36px;color:#123327;overflow-wrap:anywhere}
+.hero,.row,.shortcuts a,.account button,.account .primary {display:flex;align-items:center;gap:12px}
+.hero {background:url('/footer-leaves.svg') right top / 16% auto no-repeat,radial-gradient(circle at 75% 140%,#25854a,transparent 55%),linear-gradient(115deg,#053d2a,#08643a);border-radius:22px;color:white;padding:32px 4%;gap:22px}
+.hero>div {min-width:0}
+.hero small {color:#cdffa6;font-weight:700;letter-spacing:.17em}
+.hero h1 {font-size:clamp(24px,2.6vw,38px);letter-spacing:-.04em;line-height:1.2;margin:4px 0}
+.hero span {font-size:14px;color:#e2f5e6}
+.avatar,.shortcuts i {display:grid;place-items:center;border-radius:50%;background:#ddf7ca;color:#095a32;flex:none}
+.avatar {width:84px;height:84px;border:3px solid white;font-size:30px;font-weight:800}
+.account button,.account .primary {margin:0;justify-content:center;background:#edf8eb;color:#075c32;font-size:14px;font-weight:650;padding:10px 16px;gap:7px}
+.hero button {margin-left:auto;background:#ffffffed;white-space:nowrap}
+.account .primary {background:#08733e;color:white;border-radius:10px}
+.account button:hover,.account .primary:hover {background:#06451f;color:white}
+.shortcuts,.columns {display:grid;gap:18px;margin-top:20px}
+.shortcuts {grid-template-columns:repeat(3,1fr)}
+.shortcuts a,.panel {background:white;border-radius:18px;border:1px solid #dceadc;box-shadow:0 5px 14px #12442108;padding:22px;min-width:0}
+.shortcuts a {font-size:14px;color:#506b59;transition:border-color .2s}
+.shortcuts a:hover {border-color:#409858}
+.shortcuts strong {display:block;font-size:24px;color:#123327}
+.shortcuts b {margin-left:auto;color:#097439;font-size:21px}
+.shortcuts i {width:48px;height:48px;border-radius:15px}
+.shortcuts a:nth-child(2) i {background:#ffebe7;color:#af413d}
+.shortcuts a:last-child i {background:#fff3d6;color:#8a5800}
+.columns {grid-template-columns:minmax(310px,1fr) minmax(0,1.8fr);align-items:start}
+.row {justify-content:space-between;flex-wrap:wrap}
+.panel>.row {border-bottom:1px solid #e3ede4;padding-bottom:15px;margin-bottom:16px}
+.panel h2 {font-size:20px;margin:0;letter-spacing:-.03em}
+.panel dl {margin:0}
+.panel dt,.panel small,.empty p {font-size:14px;color:#617466}
+.panel dd {margin:4px 0 18px;font-weight:550;white-space:pre-line}
+.panel label {font-size:14px;font-weight:600;display:grid;gap:6px}
+.panel input,.panel textarea,.panel select {min-width:0;background:white;color:inherit;font-weight:400;font-size:15px}
+.panel select {padding:8px;font-size:14px}
+.panel article {padding:18px}
+.panel article .row span {color:#105c34;background:#e9fae7;border-radius:20px;padding:5px 12px;font-size:13px}
+.panel summary {margin-top:12px;cursor:pointer;color:#086735}
+.empty {text-align:center;padding:30px 0}
+.empty h3 {margin:12px 0 0}
+.empty p {margin:6px 0 20px}
+.empty a {width:fit-content;margin:auto!important}
+@media(max-width:780px){
+ .columns {grid-template-columns:1fr}
+ .shortcuts,.columns {gap:10px;margin-top:12px}
+ .shortcuts a,.panel {padding:15px}
+ .shortcuts b {display:none}
+ .hero {gap:12px;padding:20px;flex-wrap:wrap}
+ .avatar {height:54px;width:54px;font-size:21px}
+ .hero>div:nth-child(2) {max-width:calc(100% - 68px)}
+}
+@media(max-width:560px){
+ .shortcuts a {flex-direction:column;gap:2px;text-align:center;padding:12px 4px;font-size:13px}
+ .shortcuts i {height:34px;width:34px;border-radius:10px}
+ .shortcuts strong {font-size:20px}
+ .hero button {margin:0 0 0 66px;padding:6px 12px;font-size:13px}
+ .hero span {font-size:12px}
+}

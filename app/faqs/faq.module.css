@@ -1,0 +1,64 @@
+.page {max-width:1210px;margin:0 auto 40px;color:#103626}
+.hero {
+  position:relative;
+  overflow:hidden;
+  padding:clamp(30px,4vw,58px) 6%;
+  border-radius:24px;
+  color:white;
+  background:radial-gradient(ellipse at 78% 120%,#449c48,transparent 52%),linear-gradient(115deg,#033c2a,#096840);
+}
+.eyebrow {font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:#d1ffa3;font-size:12px}
+.hero h1 {margin:8px 0 22px;font-size:clamp(32px,3.7vw,52px);line-height:1.1;letter-spacing:-.045em;max-width:72%;text-wrap:balance}
+.art {position:absolute;right:4%;top:5%;height:90%;width:27%}
+.search {display:flex;align-items:center;gap:12px;padding:0 18px;background:white;color:#176c3e;border-radius:14px;width:min(62%,570px);box-shadow:0 7px 20px #082e263d}
+.search input {border:0;background:transparent;color:#133629;flex:1;min-width:0;padding:15px 0;outline:none;font-size:15px}
+.search:focus-within {outline:3px solid #bafa83;outline-offset:3px}
+.layout {display:grid;grid-template-columns:265px minmax(0,1fr);gap:clamp(24px,4vw,58px);margin:38px 2%}
+.page h2 {font-size:22px;letter-spacing:-.035em;margin:0}
+.tabs {display:grid;gap:6px;margin-top:18px}
+.tabs button,.row,.help,.answers summary {display:flex;align-items:center;justify-content:space-between;gap:14px}
+.tabs button {margin:0;text-align:left;background:#f5f9f4;color:#31513f;border-radius:12px;font-size:15px;padding:13px 16px;font-weight:600}
+.tabs button:hover {background:#e5f7de}
+.tabs button[aria-pressed=true] {background:#086139;color:white}
+.tabs span {font-size:12px;border-radius:20px;padding:3px 9px;background:#ddf8cc;color:#11532e}
+.row {margin-bottom:18px}
+.row span {font-size:13px;color:#58735e}
+.answers details {border:1px solid #d9e7db;border-radius:14px;margin-bottom:10px;overflow:hidden}
+.answers summary {padding:17px 20px;font-weight:650;cursor:pointer;list-style:none}
+.answers summary::-webkit-details-marker {display:none}
+.answers summary::after {content:'+';display:grid;place-items:center;flex:none;width:28px;height:28px;background:#eaf7e4;color:#096438;border-radius:50%;font-size:21px;font-weight:500}
+.answers summary:focus-visible {outline:2px solid #128146;outline-offset:-3px;border-radius:14px}
+.answers details[open] {background:#f9fdf7;border-color:#97c6a0}
+.answers details[open] summary::after {content:'-';background:#086139;color:white}
+.answers summary:hover,.answers details[open] summary {color:#08703a}
+.answers details>div {padding:0 20px 20px}
+.answers small {font-weight:650;color:#397944}
+.answers p,.help p {line-height:1.65;color:#425d4e;margin:6px 0}
+.answers a {display:inline-block;font-weight:650;color:#066338;margin-top:6px}
+.answers a:hover {text-decoration:underline}
+.empty {padding:24px 0}
+.empty button {margin:10px 0}
+.help {padding:28px 5%;border-radius:20px;background:#ebf9e3}
+.help a {background:#09643b;color:white;font-weight:650;font-size:15px;padding:13px 18px;border-radius:11px}
+.help a:hover {background:#053e28}
+@media(max-width:820px){
+ .layout {grid-template-columns:1fr;margin:24px 0;gap:24px}
+ .tabs {display:flex;overflow-x:auto;gap:8px;padding-bottom:6px;margin-top:12px}
+ .tabs button {white-space:nowrap;padding:9px 12px;font-size:13px;gap:8px}
+ .hero h1 {max-width:65%}
+ .search {width:100%;position:relative;z-index:1}
+ .art {top:3%;height:61%}
+}
+@media(max-width:580px){
+ .hero {padding:25px 18px;border-radius:18px}
+ .eyebrow {font-size:10px}
+ .hero h1 {font-size:clamp(24px,6vw,32px);max-width:71%}
+ .art {right:1%;top:10%;width:28%;height:46%}
+ .search {padding:0 12px;gap:8px}
+ .search input {font-size:16px;padding:13px 0}
+ .search input::placeholder {font-size:12px}
+ .page h2 {font-size:19px}
+ .answers summary {font-size:15px;padding:14px}
+ .answers details>div {padding:0 14px 16px;font-size:14px}
+ .help {align-items:flex-start;flex-direction:column;padding:22px}
+}

@@ -1,0 +1,27 @@
+.banner {
+  position:relative;
+  display:flex;
+  align-items:center;
+  overflow:hidden;
+  border-radius:22px;
+  background:radial-gradient(ellipse at 78% 75%,#36934c,transparent 48%),linear-gradient(110deg,#043e2c,#086038 65%,#125630);
+  color:white;
+  padding:clamp(22px,2vw,36px) 5%;
+}
+.copy {position:relative;z-index:1}
+.label,.copy h1,.copy a {display:flex;align-items:center;gap:10px}
+.label {color:#d2ffa6;text-transform:uppercase;font-size:11px;letter-spacing:.14em;font-weight:700}
+.copy h1 {font-size:clamp(32px,3.5vw,56px);line-height:1.12;letter-spacing:-.045em;margin:7px 0 16px;gap:16px}
+.copy h1 span:not(:empty) {font-size:13px;letter-spacing:0;font-weight:600;padding:6px 11px;border:1px solid #caffad70;background:#ffffff16;border-radius:30px}
+.copy a {width:fit-content;background:#d6ff9d;color:#063f22;padding:8px 16px;border-radius:12px;font-size:13px;font-weight:700}
+.copy a:hover {background:white}
+.copy a span {font-size:18px;line-height:1}
+.art {position:absolute;right:6%;height:100%;width:auto}
+@media(max-width:720px){
+ .art {width:48%;height:auto;right:0}
+ .copy h1 {gap:8px;font-size:28px}
+ .copy h1 span:not(:empty) {font-size:11px;padding:5px 7px}
+ .label {font-size:9px;gap:5px}
+ .copy a {font-size:12px;padding:8px 10px;gap:5px}
+}
+@media(max-width:400px){.art {right:-5%;width:50%;bottom:8px}}
