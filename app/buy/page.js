@@ -19,7 +19,7 @@ export default function Buy({searchParams:q}){
         const {user}=await fetch('/api/auth').then(r=>r.json());
         setUser(user);
         if(q.order){
-          const orders=await fetch('/api/payments').then(r=>r.json());
+          const orders=await fetch('/api/payments?order='+encodeURIComponent(q.order),{cache:'no-store'}).then(r=>r.json());
           const o=user?.role==='customer'&&orders.find?.(x=>x._id===q.order);
           if(!o)throw Error();
           setOrder(o);
@@ -89,7 +89,7 @@ export default function Buy({searchParams:q}){
             <label>UTR / UPI reference<input required name="utr" inputMode="numeric" pattern="[0-9]{12}" placeholder="12 digits" autoComplete="off"/></label>
             <label>Payer name<input name="payer" required maxLength={100}/></label>
             <label>Amount paid (₹)<input name="paid" required type="number" step=".01" min=".01" defaultValue={total}/></label>
-            <small>Never share your UPI PIN, OTP or bank password. The seller will verify bank credit.</small>
+            <small>Never share your UPI PIN, OTP or bank password. The seller checks bank credit before admin approval.</small>
             <button disabled={busy}>Submit UTR &amp; open WhatsApp</button>
           </form>
           <button disabled={busy} onClick={async e=>{if(await ask({warning:true,title:'Cancel this order?',message:'Only cancel if you have not paid. This will release the reserved stock.',cancel:'Keep order',accept:'Cancel order'}))await send(e,'cancel')}}>Cancel unpaid order</button>

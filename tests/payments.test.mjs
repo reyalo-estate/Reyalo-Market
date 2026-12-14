@@ -9,7 +9,10 @@ mock.module('../lib/server.js',{namedExports:{me:async()=>actor,fail:(error,stat
 mock.module('mongoose',{defaultExport:{connection:{transaction:fn=>fn({})}}});
 function match(q){
   return order&&Object.entries(q).every(([k,v])=>{
+    if(k==='$or')return v.some(match);
     const x=k==='items.vendor'?order.items[0].vendor:order[k];
+    if(v?.$in)return v.$in.includes(x);
+    if(v?.$type)return typeof x===v.$type&&x!==v.$ne;
     return v?.$gt?x>v.$gt:v?.$lte?x<=v.$lte:x==v;
   });
 }
@@ -18,7 +21,7 @@ mock.module('../lib/models.js',{namedExports:{
   Product:{findOne:()=>({session:()=>product}),updateOne:(q,u)=>{product.stock+=u.$inc.stock}},
   Order:{
     init:async()=>{},
-    find:q=>({select:()=>({lean:()=>match(q)?[order]:[]})}),
+    find:q=>({select:()=>({sort(){return this},lean:()=>match(q)?[{...order}]:[]})}),
     findOne:q=>q._id?(match(q)?order:null):{select:()=>({session:()=>match(q)?order:null})},
     create:([data])=>[order={...data,_id:'4'.repeat(24)}],
     findOneAndUpdate(q,u,options){
@@ -27,7 +30,7 @@ mock.module('../lib/models.js',{namedExports:{
     }
   }
 }});
-const {POST,PATCH}=await import('../app/api/payments/route.js');
+const {GET,POST,PATCH}=await import('../app/api/payments/route.js');
 async function run(user,body,status=200){
   actor=user;
   const r=await (body.action?PATCH:POST)({json:async()=>({id:order?._id,...body})});
@@ -52,7 +55,16 @@ test('Reserved order, ownership, bank verification and admin commission',async()
   assert.ok(!order.subs);
   await run({...vendor,_id:'5'.repeat(24)},{action:'verify'},404);
   await run(buyer,{action:'verify'},403);
+  const admin={role:'admin',_id:'6'.repeat(24)};
+  await run(admin,{action:'approve'},403);
   await run(vendor,{action:'verify'});
+  assert.equal(order.status,'Awaiting Admin Approval');
+  assert.ok(!order.subs);
+  await run(vendor,{action:'approve'},403);
+  await run(admin,{action:'approve'});
+  assert.equal(order.status,'Verified');
+  assert.equal(order.verifiedBy,admin._id);
+  await run(admin,{action:'approve'},403);
   assert.equal(order.subs[0].vendor,vendor._id);
   const settle={action:'settle',reference:'Receipt 1'};
   await run(vendor,settle,403);
@@ -72,4 +84,26 @@ test('Mismatch, rejection and expiry restore stock once',async()=>{
   await run(buyer,receipt,400);
   assert.equal(order.status,'Expired');
   assert.equal(product.stock,3);
+});
+
+async function dashboard(user){
+  actor=user;
+  return (await GET()).json();
+}
+test('Cancelled and expired checkouts are absent from all dashboards',async()=>{
+  product.stock=3;
+  await run(buyer,cart);
+  assert.equal((await dashboard(buyer)).length,1);
+  assert.deepEqual(await dashboard(vendor),[]);
+  assert.deepEqual(await dashboard({role:'admin'}),[]);
+  await run(buyer,{action:'cancel'});
+  for(const user of [buyer,vendor,{role:'admin'}])assert.deepEqual(await dashboard(user),[]);
+  await run(buyer,cart);
+  order.expiresAt=new Date(0);
+  for(const user of [buyer,vendor,{role:'admin'}])assert.deepEqual(await dashboard(user),[]);
+  assert.equal(product.stock,3);
+  await run(buyer,cart);
+  await run(buyer,receipt);
+  for(const user of [buyer,vendor,{role:'admin'}])assert.equal((await dashboard(user))[0].utr,receipt.utr);
+  assert.deepEqual(await dashboard({...vendor,_id:'7'.repeat(24)}),[]);
 });

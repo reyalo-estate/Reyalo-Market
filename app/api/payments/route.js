@@ -5,14 +5,18 @@ import {releaseExpired} from '../../../lib/reservations.js';
 
 const valid=id=>typeof id==='string'&&/^[a-f\d]{24}$/i.test(id);
 const clean=v=>typeof v==='string'?v.trim():'';
-const pending='Pending Payment', review='Pending Verification';
+const pending='Pending Payment', review='Pending Verification', confirmed='Awaiting Admin Approval';
 const fields='name items total status createdAt expiresAt store upiId utr payer paid submittedAt reason commission settlement settledAt';
 const scope=u=>u.role==='admin'?{}:u.role==='vendor'?{'items.vendor':u._id}:{customer:u._id};
-export async function GET(){
+export async function GET(req){
   const u=await me();
   if(!u)return fail('Please sign in.',401);
   await releaseExpired();
-  const rows=await Order.find({...scope(u),direct:true,...(u.role==='vendor'?{status:{$ne:pending}}:{})})
+  const id=req?.url&&new URL(req.url).searchParams.get('order');
+  if(id&&!valid(id))return fail('Invalid order.');
+  const submitted={utr:{$type:'string',$ne:''},status:{$in:[review,'Verified','Rejected',confirmed]}};
+  const filter=u.role!=='customer'?submitted:id?{_id:id}:{$or:[submitted,{status:pending,expiresAt:{$gt:new Date()}}]};
+  const rows=await Order.find({...scope(u),direct:true,...filter})
     .select(fields).sort('-createdAt').lean();
   return Response.json(rows.map(o=>{
     if(u.role==='customer'){delete o.settlement;delete o.settledAt;delete o.commission;}
@@ -71,8 +75,11 @@ export async function PATCH(req){
     changes={utr,payer,paid:Number(paid),submittedAt:now,status:review};
   }else if(u.role==='vendor'&&u.approved&&o.status===review){
     if(b.action==='reject'&&clean(b.reason)&&b.reason.length<=300)return release(query,'Rejected',b.reason.trim());
-    if(b.action!=='verify'||o.total!==o.paid)return fail('Check amount or enter a rejection reason.');
-    changes={status:'Verified',verifiedAt:now,verifiedBy:u._id,subs:[{vendor:u._id,status:'Processing'}]};
+    if(b.action!=='verify'||!o.utr||o.total!==o.paid)return fail('Check amount or enter a rejection reason.');
+    changes={status:confirmed,vendorConfirmedAt:now,vendorConfirmedBy:u._id};
+  }else if(u.role==='admin'&&o.status===confirmed&&o.vendorConfirmedAt&&String(o.vendorConfirmedBy)===String(o.items[0].vendor)){
+    if(b.action!=='approve'||!o.utr||o.total!==o.paid)return fail('Check the vendor confirmation and amount.');
+    changes={status:'Verified',verifiedAt:now,verifiedBy:u._id,subs:[{vendor:o.items[0].vendor,status:'Processing'}]};
   }else if(u.role==='admin'&&o.status==='Verified'&&!o.settledAt&&b.action==='settle'){
     const settlement=clean(b.reference);
     if(!settlement||settlement.length>100)return fail('Enter commission receipt reference.');
