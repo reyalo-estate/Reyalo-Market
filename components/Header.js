@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 
 import { usePathname } from 'next/navigation';
+import ProductSearch from './ProductSearch';
 import {useCategories} from './CategoryField';
 const icons = {
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
@@ -33,7 +34,6 @@ export default function Header({ wishlist = false }) {
   }, []);
   const [count, setCount] = useState(0);
   const [active, setActive] = useState(null);
-  const [query, setQuery] = useState('');
   const [stripHidden, setStripHidden] = useState(false);
   useEffect(() => {
     let previous = Math.max(0, window.scrollY);
@@ -48,7 +48,6 @@ export default function Header({ wishlist = false }) {
   }, []);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    setQuery(params.get('q') || '');
     setActive(params.get('view') === 'deals' ? 'Deals' : params.get('category'));
     function refresh() {
       setCount(JSON.parse(localStorage.cart || '[]').reduce((n, item) => n + item.qty, 0));
@@ -87,10 +86,7 @@ export default function Header({ wishlist = false }) {
     <div className="market">
     <div className="topbar">
       <a href="/" className="logo"><img src="/trolley.png" alt="" /><span>Reyalo <b>Market</b></span></a>
-      <form action="/" role="search">
-        <input name="q" aria-label="Search products" placeholder="Search for products, brands and more..." value={query} onChange={e => setQuery(e.target.value)} />
-        <button aria-label="Search"><Icon name="search" /></button>
-      </form>
+      <ProductSearch><button aria-label="Search"><Icon name="search" /></button></ProductSearch>
       <div className="actions">
         <a href="/dashboard" aria-label={account || "Login / Sign Up"}><Icon name="user" /><span style={{maxWidth:92,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{account ? <>Hi, {account.split(" ")[0]}<br/>My Account</> : <>Login /<br/>Sign Up</>}</span></a>
         <a href="/?view=wishlist" aria-label="Wishlist"><Icon name="heart" /><span>Wishlist</span></a>
