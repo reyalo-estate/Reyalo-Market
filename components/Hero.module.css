@@ -29,7 +29,7 @@
 }
 .links a:first-child {color:white;border-color:transparent;background:linear-gradient(115deg,#005728,#15832e) border-box;box-shadow:0 5px 13px #096a2630}
 .links svg {width:1.12em;height:1.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
-.links a:first-child svg {transition:transform .2s}
+.links a:first-child svg {color:#e2ffdb;transition:transform .2s}
 .links a:hover {transform:translateY(-2px);box-shadow:0 6px 14px #096a2630;background-color:#ecffe5}
 .links a:first-child:hover svg:last-child {transform:translateX(3px)}
 .links a:focus-visible {outline:3px solid #18763b;outline-offset:3px}
