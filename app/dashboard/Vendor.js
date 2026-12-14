@@ -1,8 +1,12 @@
 ﻿'use client';
+import {useDialog,logoutDialog} from '../../components/ActionDialog';
+import ProductMedia,{productRequest} from '../../components/ProductMedia';
+import Payments from '../../components/Payments';
 import {useState} from 'react';
 import ListingActions,{listingStatus} from '../../components/ListingActions';
+import VendorFields from '../../components/VendorFields';
 import Icon from '../admin/Icon';
-import {categories} from '../../lib/categories';
+import CategoryField from '../../components/CategoryField';
 import s from './Vendor.module.css';
 
 const money=n=>'₹'+n.toLocaleString('en-IN');
@@ -10,6 +14,7 @@ const sum=items=>items.reduce((total,i)=>total+i.qty*i.price,0);
 const fields=e=>Object.fromEntries(new FormData(e.currentTarget));
 
 export default function Vendor({user,products,orders,refresh,preview=false}) {
+  const ask=useDialog();
   const [tab,setTab]=useState('Products');
   const [query,setQuery]=useState('');
   const [filter,setFilter]=useState('All');
@@ -33,7 +38,8 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
     if(locked)return;
     setBusy(true);setMessage('');
     try{
-      const response=await fetch('/api/'+endpoint,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const options=endpoint==='products'?productRequest(body):{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)};
+      const response=await fetch('/api/'+endpoint,{method,...options});
       if(!response.ok)throw new Error((await response.json()).error);
       await refresh();
       if(method==='POST'&&endpoint==='products')open('Products');
@@ -52,13 +58,15 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
     <section className={s.cover}>
       <div className={s.avatar}>{(user.name||'V').trim().split(/\s+/).slice(0,2).map(n=>n[0]).join('').toUpperCase()}</div>
       <div className={s.identity}><small>{preview?'VENDOR PREVIEW · SAMPLE DATA':'VENDOR DASHBOARD'}</small>
-        <h1>{user.name}</h1><span>{user.approved?'✓ Approved vendor':'Awaiting approval'}</span></div>
+        <h1>{user.storeName||user.name}</h1><span>{user.approved?'✓ Approved vendor':user.declineReason?'Application declined':'Awaiting approval'}</span></div>
       <div className={s.tools}>
         <button onClick={()=>open('Profile')}>Edit profile</button>
-        {!preview&&<button aria-label="Log out" title="Log out" disabled={busy} onClick={()=>save('auth','POST',{logout:true},'')}><Icon name="Logout"/></button>}
+        {!preview&&<button aria-label="Log out" title="Log out" disabled={busy} onClick={async()=>{if(await ask(logoutDialog))save('auth','POST',{logout:true},'')}}><Icon name="Logout"/></button>}
       </div>
     </section>
-    {!user.approved&&<p role="status">Your profile is under review. You can add products after admin approval.</p>}
+    {user.declineReason&&<p role="status"><strong>Application declined</strong> · {user.declineReason} <button onClick={()=>open('Profile')}>Update and resubmit</button></p>}
+    {!user.approved&&!user.declineReason&&<p role="status">Your profile is under review. You can add products after admin approval.</p>}
+    {!preview&&<Payments role="vendor"/>}
     <div className={s.stats}>{stats.map(([icon,label,value,note])=><button key={label} onClick={()=>{
       open(icon==='Products'||icon==='Categories'?'Products':'Orders');
       if(icon==='Categories')setFilter('Low stock');
@@ -68,8 +76,9 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
     <div className={s.body}>
       <aside className={s.panel}>
         <h2>Store profile</h2>
-        <dl><dt>Email</dt><dd>{user.email}</dd><dt>Mobile</dt><dd>{user.phone||'Not added'}</dd>
-          <dt>Business address</dt><dd>{user.address||'Not added'}</dd></dl>
+        <dl><dt>Owner</dt><dd>{user.name}</dd><dt>Email</dt><dd>{user.email}</dd><dt>Mobile</dt><dd>{user.phone||'Not added'}</dd>
+          <dt>Business address</dt><dd>{[user.address,user.city,user.state,user.pinCode].filter(Boolean).join(', ')||'Not added'}</dd>
+          <dt>UPI ID</dt><dd>{user.upiId||'Not added'}</dd></dl>
         <h3>Inventory</h3>
         <progress value={active} max={products.length||1}/>
         <p>{active} of {products.length} listings live</p>
@@ -99,18 +108,17 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
           </article>)}
         </>}
         {tab==='Profile'&&<form className={s.form} onSubmit={e=>{e.preventDefault();save('auth','PUT',fields(e),'Profile saved.')}}>
-          <label>Public seller name<input name="name" defaultValue={user.name} required maxLength={80}/></label>
-          <label>Mobile number<input name="phone" type="tel" defaultValue={user.phone} placeholder="10-digit number"/></label>
-          <label className={s.wide}>Business address<textarea name="address" defaultValue={user.address} rows={3} maxLength={400}/></label>
-          <button disabled={locked}>Save profile</button>
+          <label>Owner name<input name="name" defaultValue={user.name} required maxLength={80}/></label>
+          <VendorFields user={user}/>
+          <button disabled={locked}>{user.declineReason?'Save and resubmit':'Save profile'}</button>
         </form>}
         {tab==='Add product'&&<form className={s.form} onSubmit={e=>{e.preventDefault();save('products','POST',fields(e),'Product submitted for approval.')}}>
           <label>Product name<input name="name" required/></label>
-          <label>Category<select name="category">{categories.map(c=><option key={c}>{c}</option>)}</select></label>
+          <CategoryField products={products}/>
           <label>Price (₹)<input type="number" min="1" name="price" required/></label>
           <label>Original price (optional)<input type="number" min="1" name="originalPrice"/></label>
           <label>Stock<input type="number" min="0" name="stock" required/></label>
-          <label className={s.wide}>Image URL<input name="image" type="url" placeholder="https://…"/></label>
+          <ProductMedia/>
           <label className={s.wide}>Description<textarea rows="4" name="description" required/></label>
           <button disabled={locked}>Submit for approval</button>
         </form>}

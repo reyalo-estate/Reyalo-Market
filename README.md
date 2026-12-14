@@ -2,7 +2,7 @@
 
 Reyalo Market is a multi-vendor marketplace for everyday products. Shoppers browse listings, save favourites and send a cart enquiry through WhatsApp. Vendors manage their own inventory. A Super Admin reviews new vendors and product listings before they appear in the store.
 
-**The current storefront uses WhatsApp enquiries.** Sending a cart message does not create an order, reserve stock or collect a payment. The shopper and seller confirm availability, delivery and final pricing in the conversation.
+**The cart supports WhatsApp enquiries.** Sending a cart message does not create an order, reserve stock or collect a payment. The shopper and seller confirm availability, delivery and final pricing in the conversation.
 
 ## How shopping works
 
@@ -167,3 +167,13 @@ The application uses Next.js 14 with the App Router, React 18, CSS Modules and F
 - **Location** — The browser may ask for location permission. The current app does not save coordinates or send them to the server.
 - **Policy pages** — Review the published policy text against actual business practices before launch.
 
+
+## Direct UPI checkout
+
+Vendor registration requires a store name, mobile, business address, city, state, postal PIN and business UPI ID. Customers see the store name and location. Existing vendors should complete their profile before enabling direct checkout.
+
+Buy Now offers a WhatsApp enquiry or a single-product UPI order. Samples only support enquiries. Signed-in customers reserve stock, pay the displayed vendor directly and submit the 12-digit UTR, payer name and amount. WhatsApp opens with a draft containing the order ID and last four UTR digits. The customer sends it manually.
+
+The vendor must match the actual bank credit before confirming. A submitted reference alone does not release an order for fulfilment. The admin dashboard tracks a 5% commission on verified sales. Vendors pay this separately. Admin records receipt with a reference. There is no automatic deduction or refund.
+
+Use a MongoDB replica set with transactions and unique indexes. UPI_RESERVE_MINUTES defaults to 30. Unsubmitted holds are released on the next catalog or payment request after expiry. Contact support for late payments. Test with the intended merchant UPI app before live use.

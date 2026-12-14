@@ -110,3 +110,9 @@
 .card:hover h3 {color:#097538}
 .media button {z-index:2}
 .info button {position:relative;z-index:2}
+
+.buy{display:flex;gap:5px;flex-wrap:wrap}
+.info .buy button{flex:1 1 88px;padding:11px 3px;border-radius:10px}
+.info .buy button:nth-child(2){background:#def8cc;color:#08451e}
+.info .buy button:nth-child(2):hover{background:#baf295}
+@media(max-width:520px){.info .buy button{margin-top:5px}}

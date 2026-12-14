@@ -1,4 +1,6 @@
-﻿import { useEffect, useState } from 'react';
+﻿import {useDialog,logoutDialog} from '../../components/ActionDialog';
+import Payments from '../../components/Payments';
+import { useEffect, useState } from 'react';
 import s from './Customer.module.css';
 
 const icons = {
@@ -12,6 +14,7 @@ function Icon({name}) {
   return <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]}/></svg>;
 }
 export default function Customer({user,orders,refresh}) {
+  const ask=useDialog();
   const [editing,setEditing]=useState(false);
   const [counts,setCounts]=useState([0,0]);
   const [busy,setBusy]=useState(false);
@@ -44,13 +47,14 @@ export default function Customer({user,orders,refresh}) {
     <section className={s.hero}>
       <div className={s.avatar}>{initials}</div>
       <div><small>MY ACCOUNT</small><h1>Welcome, {name.split(' ')[0]}!</h1><span>{user.email}</span></div>
-      <button disabled={busy} onClick={()=>save('/api/auth','POST',{logout:true})}><Icon name="Logout"/>Log out</button>
+      <button disabled={busy} onClick={async()=>{if(await ask(logoutDialog))save('/api/auth','POST',{logout:true})}}><Icon name="Logout"/>Log out</button>
     </section>
     <div className={s.shortcuts}>
       {[['Orders',orders.length,'#orders'],['Wishlist',counts[0],'/?view=wishlist'],['Cart',counts[1],'/checkout']].map(([title,count,href])=>
         <a key={title} href={href}><i><Icon name={title}/></i><div><strong>{count}</strong>{title}</div><b>→</b></a>)}
     </div>
     {message&&<p role="status">{message}</p>}
+    <Payments role="customer"/>
     <div className={s.columns}>
       <section className={s.panel}>
         <div className={s.row}><h2>My profile</h2>

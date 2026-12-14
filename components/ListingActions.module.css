@@ -20,3 +20,10 @@ div.controls button:enabled:hover {filter:brightness(.92)}
 .buttons {justify-content:flex-end}
 .buttons button:first-child {background:#edf5ef;color:#10502d}
 .buttons button[data-action=Delete] {background:#ab3025}
+
+.trigger button{display:block;padding:0;margin:0;background:transparent;color:#096536;text-align:left;font:inherit}
+.trigger button:hover{text-decoration:underline}
+.vendor{background:linear-gradient(120deg,#effbe9,#f6fcf8);border:1px solid #c4e1cf;padding:15px;border-radius:15px;color:#105333}
+.vendor dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 12px;margin:12px 0 0;font-size:14px}
+.vendor dt{color:#516a5c}
+.vendor dd{margin:0;color:#173626;overflow-wrap:anywhere}

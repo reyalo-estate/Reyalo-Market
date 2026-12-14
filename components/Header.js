@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 import { usePathname } from 'next/navigation';
-import { categories } from '../lib/categories';
+import {useCategories} from './CategoryField';
 const icons = {
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
   user: 'M17 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0M2 22q0-8 10-8t10 8Z',
@@ -19,6 +19,7 @@ export default function Header({ wishlist = false }) {
   const pathname = usePathname();
   const isAuthPage = pathname === '/dashboard' && !account;
   const showCategories = pathname === '/' && !wishlist;
+  const categories=useCategories(showCategories);
   useEffect(() => {
     const controller = new AbortController();
     function change(event) {

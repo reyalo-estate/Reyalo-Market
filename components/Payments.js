@@ -1,0 +1,58 @@
+'use client';
+import {useDialog} from './ActionDialog';
+import {useEffect,useState} from 'react';
+import s from './Payments.module.css';
+
+const money=n=>'₹'+n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+export default function Payments({role}){
+  const ask=useDialog();
+  const [rows,setRows]=useState([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const vendor=role==='vendor',customer=role==='customer';
+  useEffect(()=>{
+    async function load(){
+      try{
+        const r=await fetch('/api/payments',{cache:'no-store'});
+        if(!r.ok)throw Error();
+        setRows(await r.json());
+      }catch{setError('Could not load payments. Refresh to retry.');}
+    }
+    load();
+    window.addEventListener('focus',load);
+    return ()=>window.removeEventListener('focus',load);
+  },[]);
+  async function act(id,action){
+    const reason=action==='reject'?await ask({warning:true,title:'Reject payment?',message:'The customer will see this reason. Reserved stock will be released.',field:'Reason for rejection',limit:300,accept:'Reject payment'}):undefined;
+    const reference=action==='settle'?await ask({title:'Record commission',message:'Enter the reference only after receiving the commission.',field:'Receipt reference',limit:100,accept:'Record receipt'}):undefined;
+    if(reason===null||reference===null)return;
+    if(action==='verify'&&!await ask({title:'Confirm bank credit?',message:'Check the exact amount and UTR in your bank account. A screenshot alone is insufficient.',accept:'Confirm credit'}))return;
+    setBusy(true);
+    try{
+      const r=await fetch('/api/payments',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action,reason,reference})});
+      if(!r.ok){setError((await r.json()).error);return;}
+      location.reload();
+    }catch{setError('Refresh to check order status.');}
+    finally{setBusy(false);}
+  }
+  const due=rows.reduce((sum,o)=>sum+(o.status==='Verified'&&!o.settledAt?o.commission:0),0);
+  if(customer&&!rows.length&&!error)return null;
+  return <section className={s.box}>
+    <h3>{customer?'My UPI payments':vendor?'Admin commission · 5%':'Vendor commissions · 5%'}</h3>
+    {!customer&&<p><strong>{money(due)} due to admin</strong> · Calculated on verified sales. Paid separately by the vendor.</p>}
+    {error&&<p role="alert">{error}</p>}
+    <details open={rows.some(o=>o.status==='Pending Verification'||o.status==='Pending Payment')}>
+      <summary>Payment history ({rows.length})</summary>
+      <div className={s.list}>{rows.map(o=><article key={o._id}>
+        <strong>{o.items[0].name} × {o.items[0].qty} · {money(o.total)}</strong>
+        <p>{o.store} · {o.name} · #{o._id} · {new Date(o.submittedAt||o.createdAt).toLocaleString('en-IN')}</p>
+        <b>{o.status}</b> {o.reason}
+        {o.utr&&<p>UTR {o.utr} · {o.payer} → {o.upiId} · {money(o.paid)} {o.paid!==o.total&&<strong>⚠ Amount mismatch</strong>}</p>}
+        {customer&&<a href={'/buy?order='+o._id}>{o.status==='Pending Payment'?'Resume payment':'View details'} →</a>}
+        {vendor&&o.status==='Pending Verification'&&<>
+          <button disabled={busy||o.paid!==o.total} onClick={()=>act(o._id,'verify')}>Confirm bank credit</button>
+          <button disabled={busy} onClick={()=>act(o._id,'reject')}>Reject with reason</button></>}
+        {!customer&&o.status==='Verified'&&<p>5% commission · {money(o.commission)} {o.settledAt?'received · '+o.settlement:'due to admin'}
+          {!vendor&&!o.settledAt&&<button disabled={busy} onClick={()=>act(o._id,'settle')}>Record receipt</button>}</p>}
+      </article>)}</div>
+    </details>
+  </section>;
+}

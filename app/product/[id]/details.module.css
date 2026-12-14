@@ -30,7 +30,7 @@
 .actions button:last-child {background:white;border:1px solid #108034;color:#096738}
 .actions button:enabled:hover {background:#06451f;color:white}
 .related>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
-.related a {display:flex;align-items:center;gap:16px;padding:12px;border:1px solid #dcebdd;border-radius:14px;max-width:420px}
+.related a {display:flex;align-items:center;gap:16px;padding:12px;border:1px solid #8eb79a;border-radius:14px;max-width:420px}
 .related img,.related .photo {width:86px;flex:none}
 .related strong {display:block;margin-top:7px}
 @media(max-width:720px){
@@ -40,3 +40,15 @@
  .actions {gap:8px;font-size:14px}
  .quantity {gap:8px}
 }
+
+.seller{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:10px 0;font-size:13px;color:#49624f;overflow-wrap:anywhere}
+.seller strong{color:#075b30}
+.seller span+span{padding:3px 8px;border-radius:12px;background:#eaf9e5;color:#126038;font-weight:600}
+.actions .buy{flex:1.4;padding:13px 8px;border-radius:12px;background:#d7f7b9;color:#06451f;text-align:center;font-weight:700;white-space:nowrap;text-decoration:none}
+.actions .buy:hover{background:#b6ee84}
+@media(max-width:520px){.actions button:last-child{flex-basis:100%}}
+
+.gallery{display:flex;gap:9px;justify-content:center;margin:12px auto}
+.gallery button{width:min(21%,82px);padding:4px;margin:0;background:white;border:2px solid #c6decd;border-radius:13px;overflow:hidden}
+.gallery button[aria-pressed=true],.gallery button:hover{border-color:#14823e;background:#effbe9}
+.gallery img{border-radius:8px}

@@ -1,0 +1,104 @@
+'use client';
+import {useDialog} from '../../components/ActionDialog';
+import {useState,useEffect} from 'react';
+import {whatsappUrl} from '../../lib/contact';
+import AuthForm from '../dashboard/AuthForm';
+import s from '../../components/Payments.module.css';
+
+export default function Buy({searchParams:q}){
+  const ask=useDialog();
+  const [product,setProduct]=useState(null),[user,setUser]=useState(),[order,setOrder]=useState(null);
+  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[login,setLogin]=useState(false);
+  const [now,setNow]=useState(Date.now);
+  const qty=Math.max(1,Math.floor(Number(q.qty)||1));
+  useEffect(()=>{
+    const timer=setInterval(()=>setNow(Date.now()),1000);
+    async function init(){
+      try{
+        const {user}=await fetch('/api/auth').then(r=>r.json());
+        setUser(user);
+        if(q.order){
+          const orders=await fetch('/api/payments').then(r=>r.json());
+          const o=user?.role==='customer'&&orders.find?.(x=>x._id===q.order);
+          if(!o)throw Error();
+          setOrder(o);
+        }else{
+          const products=await fetch('/api/products').then(r=>r.json());
+          const p=products.find(x=>x._id===q.product);
+          if(!p)throw Error();
+          setProduct(p);
+        }
+      }catch{setError('Item unavailable. Open My Account for existing orders.');}
+    }
+    init();
+    return ()=>clearInterval(timer);
+  },[q.product,q.order]);
+  async function send(e,action){
+    e.preventDefault();
+    if(busy)return;
+    setBusy(true);setError('');
+    try{
+      const data=action==='cancel'?{}:Object.fromEntries(new FormData(e.currentTarget));
+      const res=await fetch('/api/payments',{method:order?'PATCH':'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...data,id:order?._id,action,product:product?._id,price:product?.price,qty})});
+      const result=await res.json();
+      if(!res.ok)return setError(result.error);
+      if(action==='cancel'){location.assign('/dashboard');return;}
+      setOrder(result);
+      history.replaceState(null,'','/buy?order='+result._id);
+      if(action==='submit')location.assign(message(result));
+    }catch{setError('Check My Account before retrying. Never pay twice.');}
+    finally{setBusy(false);}
+  }
+  const item=order?.items[0]||product,total=order?.total??product?.price*qty;
+  const message=o=>whatsappUrl+'?text='+encodeURIComponent(o?
+    'Please check my UPI payment for Reyalo order '+o._id+' · '+o.items[0].name+' × '+o.items[0].qty+' · ₹'+o.total+' · UTR ending '+o.utr.slice(-4):
+    'Hi Reyalo, I would like to enquire about '+product.name+' × '+qty+' · ₹'+total+' '+location.origin+'/product/'+product._id);
+  const left=order?Math.ceil((Date.parse(order.expiresAt)-now)/1000):0;
+  return <div className={s.checkout}>
+    <a href="/dashboard">My Account →</a>
+    <h1>{order?'UPI payment':'Buy Now'}</h1>
+    {item?<div className={s.grid}>
+      <section className={s.box}>
+        <small>ORDER SUMMARY</small>
+        <h2>{item.name}</h2>
+        <p>{order?.items[0].qty||qty} × ₹{item.price}</p>
+        <h2>Total ₹{total.toLocaleString('en-IN')}</h2>
+        {order?<><strong>{order.store}</strong><p>Order #{order._id}</p><b>{order.status}</b></>:
+          <><a className={s.link} href={message(null)}>WhatsApp enquiry ↗</a><p>Ask about availability and delivery before ordering.</p></>}
+      </section>
+      <section className={s.box}>
+        {!order?<><h2>Direct UPI payment</h2>
+          {product.sample?<p>Preview item · WhatsApp enquiries only.</p>:!user?
+            login?<AuthForm shopping onSuccess={()=>location.reload()}/>:<button onClick={()=>setLogin(true)}>Sign in to pay</button>:
+            user.role!=='customer'?<p>Sign in with a customer account to pay.</p>:
+            <form onSubmit={e=>send(e,'reserve')}>
+              <label>Mobile number<input name="phone" type="tel" required defaultValue={user.phone}/></label>
+              <label>Delivery address with PIN code<textarea name="address" maxLength={400} required defaultValue={user.address}/></label>
+              <button disabled={busy}>Reserve &amp; continue to UPI</button>
+            </form>}</>:order.status==='Pending Payment'&&left>0?<>
+
+          <small>RESERVED · {Math.floor(left/60)}:{String(left%60).padStart(2,'0')}</small>
+          <h2>Pay ₹{total} to {order.store}</h2>
+          <strong>{order.upiId}</strong>
+          <p>Check the payee in your UPI app. Include order #{order._id} in the note. Pay once only.</p>
+          <a className={s.link} href={'upi://pay?pa='+encodeURIComponent(order.upiId)+'&pn='+encodeURIComponent(order.store)+'&am='+total.toFixed(2)+'&cu=INR&tn='+order._id}>Open UPI app ↗</a>
+          <h3>Already paid?</h3>
+          <form onSubmit={e=>send(e,'submit')}>
+            <label>UTR / UPI reference<input required name="utr" inputMode="numeric" pattern="[0-9]{12}" placeholder="12 digits" autoComplete="off"/></label>
+            <label>Payer name<input name="payer" required maxLength={100}/></label>
+            <label>Amount paid (₹)<input name="paid" required type="number" step=".01" min=".01" defaultValue={total}/></label>
+            <small>Never share your UPI PIN, OTP or bank password. The seller will verify bank credit.</small>
+            <button disabled={busy}>Submit UTR &amp; open WhatsApp</button>
+          </form>
+          <button disabled={busy} onClick={async e=>{if(await ask({warning:true,title:'Cancel this order?',message:'Only cancel if you have not paid. This will release the reserved stock.',cancel:'Keep order',accept:'Cancel order'}))await send(e,'cancel')}}>Cancel unpaid order</button>
+        </>:<>
+          <h2>{order.status==='Pending Payment'?'Reservation expired':order.status}</h2>
+          <p>{order.reason||'If you have paid, do not pay again. Contact support with your order number.'}</p>
+          <a className={s.link} href={order.utr?message(order):whatsappUrl+'?text='+encodeURIComponent('Help with order '+order._id)}>Open WhatsApp ↗</a>
+        </>}
+        {error&&<p role="alert">{error}</p>}
+      </section>
+    </div>:<p>{error||'Loading…'}</p>}
+  </div>;
+}

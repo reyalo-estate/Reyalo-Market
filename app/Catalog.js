@@ -94,9 +94,12 @@ export default function Catalog({ q, view, category, all, initialFilter }) {
           <h3><a onClick={rememberProduct} href={'/product/' + p._id}>{p.name}</a></h3>
           <p>{p.description}</p>
           <div><strong>₹{p.price}</strong>{discount > 0 && <del>₹{p.originalPrice}</del>}</div>
+          <section className={styles.buy}>
           <button disabled={checking || (!p.sample && !p.stock)} onClick={() => add(p)}>
             {!p.sample && !p.stock ? 'Out of stock' : added === p._id ? 'Added to Cart' : 'Add to Cart'}
           </button>
+          {(p.sample||p.stock>0)&&<button onClick={()=>location.assign('/buy?product='+p._id)}>Buy Now</button>}
+          </section>
         </div>
       </motion.article>;
     })}</div>

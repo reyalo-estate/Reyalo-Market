@@ -1,4 +1,7 @@
 ﻿'use client';
+import VendorReview,{vendorStatus} from './VendorReview';
+import {useDialog,logoutDialog} from '../../components/ActionDialog';
+import Payments from '../../components/Payments';
 import ListingActions,{listingStatus} from '../../components/ListingActions';
 import {useRouter} from 'next/navigation';
 import {useState,useEffect} from 'react';
@@ -52,6 +55,7 @@ function Status({orders}) {
 }
 
 export default function Panel({demo=false,initialPage='Dashboard',users,products,orders,now,name}) {
+  const ask=useDialog();
   const router=useRouter();
   useEffect(()=>{
     if(demo)return;
@@ -68,7 +72,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
   const recent=orders.filter(o=>new Date(o.createdAt).getTime()>=now-days*day);
   const isSample=p=>!demo && p.sample;
   const isPending=p=>!isSample(p) && !p.approved;
-  const waiting=vendors.filter(v=>!v.approved).length+products.filter(isPending).length;
+  const waiting=vendors.filter(v=>vendorStatus(v)==='Pending').length+products.filter(isPending).length;
   const ranks=new Map();
   for(const o of recent) for(const item of o.items) {
     const r=ranks.get(item.product)||{name:item.name,count:0,product:products.find(p=>p._id===item.product)};
@@ -77,15 +81,14 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
   }
   const top=[...ranks.values()].sort((a,b)=>b.count-a.count);
   function go(p){setStatusFilter('All');setPage(p);setQ('');window.scrollTo(0,0)}
-  async function action(endpoint,body,label) {
-    if(demo||busy||!window.confirm(label+(endpoint==='auth'&&!body.logout?' '+vendors.find(v=>v._id===body.id)?.email:'')+'?'))return;
+  async function logout(){
+    if(demo||busy||!await ask(logoutDialog))return;
     setBusy(true);
     try {
-      const r=await fetch('/api/'+endpoint,{method:body.logout?'POST':'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const r=await fetch('/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({logout:true})});
       if(!r.ok)throw new Error((await r.json()).error);
-      if(body.logout)location.replace('/dashboard');
-      else {router.refresh();setBusy(false)}
-    } catch(e){window.alert(e.message);setBusy(false)}
+      location.replace('/dashboard');
+    } catch(e){setBusy(false);await ask({notice:true,warning:true,title:'Action failed',message:e.message})}
   }
   function exportReport(){
     const rows=[['Order ID','Date','Amount INR','Shipment status'],...recent.map(o=>[o._id,date(o.createdAt),o.total,o.status])];
@@ -93,7 +96,6 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
     const a=document.createElement('a');a.href=url;a.download=(demo?'demo-':'')+'orders-'+days+'d.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   const match=(...values)=>values.join(' ').toLowerCase().includes(q.trim().toLowerCase());
-  const review=(label,endpoint,body)=><button disabled={demo||busy} onClick={()=>action(endpoint,body,label)}>{label}</button>;
   function table(title,headers,rows,more) {
     return <section className={s.panel}><div className={s.row}><h2>{title}</h2>{more&&<button onClick={()=>go(more)}>See all →</button>}</div>
       <div className={s.scroll}><table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
@@ -110,7 +112,8 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
   const home=!searching&&page==='Dashboard';
   const report=!searching&&page==='Reports';
   const show=p=>searching||page===p;
-  const visibleProducts=products.filter(p=>(searching||page!=='Reviews'||isPending(p))&&(searching||page!=='Products'||statusFilter==='All'||listingStatus(p)===statusFilter)&&match(p.name,p.category,vendors.find(v=>v._id===p.vendor)?.name,p._id));
+  const vendorById=new Map(vendors.map(v=>[v._id,v]));
+  const visibleProducts=products.filter(p=>(searching||page!=='Reviews'||isPending(p))&&(searching||page!=='Products'||statusFilter==='All'||listingStatus(p)===statusFilter)&&match(p.name,p.category,vendorById.get(p.vendor)?.name,vendorById.get(p.vendor)?.email,vendorById.get(p.vendor)?.storeName,p._id));
   const metrics=[['Orders','Total orders',recent.length,'Last '+days+' days'],['Customers','Total customers',customers.length,'All accounts'],['Vendors','Active vendors',vendors.filter(v=>v.approved).length,'Approved accounts'],['Products','Live products',products.filter(p=>p.approved&&!p.paused).length,'Approved listings']];
   return <div className={s.shell}>
     <aside className={s.side}>
@@ -123,7 +126,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
         <label><Icon name="Search"/><input type="search" placeholder="Search orders, products or people" aria-label="Search marketplace" value={q} onChange={e=>setQ(e.target.value)}/></label>
         <button title="Pending reviews" aria-label="Pending reviews" onClick={()=>go('Reviews')}><Icon name="Bell"/>{waiting}</button>
         <strong><b>{(name||'RM').slice(0,2).toUpperCase()}</b><span>{name}</span></strong>
-        {demo?<a href="/admin">Sign in</a>:<button title="Logout" aria-label="Logout" onClick={()=>action('auth',{logout:true},'Log out')}><Icon name="Logout"/></button>}
+        {demo?<a href="/admin">Sign in</a>:<button title="Logout" aria-label="Logout" onClick={logout}><Icon name="Logout"/></button>}
       </header>
       <div className={s.content}>
         <div className={s.heading}><div><h1>{searching?'Search results':home?'Welcome back, '+name+'!':page}</h1>
@@ -143,24 +146,27 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
             {p?.sample?<i style={{backgroundPosition:(p.tile%4)*100/3+'% '+Math.floor(p.tile/4)*100/3+'%'}}/>:<img src={p?.image||'/trolley.png'} alt=""/>}
             <div>{name}<small>{p?.category}</small></div><em>{count} sold</em></div>)}</section></div>
         </>}
-        {show('Orders')&&orderTable((searching?orders:recent).filter(o=>match(o.name,o._id,o.status,...o.items.map(i=>i.name))))}
+        {!demo&&(home||show('Orders')||page==='Vendors')&&<Payments role="admin"/>}
+    {show('Orders')&&orderTable((searching?orders:recent).filter(o=>match(o.name,o._id,o.status,...o.items.map(i=>i.name))))}
         {!searching&&page==='Products'&&<div><select aria-label="Product status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>
           {['All','Live','Pending','Paused','Sample','Hidden sample'].map(f=><option key={f}>{f}</option>)}
         </select></div>}
-        {(show('Products')||show('Reviews'))&&table('Products ('+visibleProducts.length+')',
+        {(show('Products')||show('Reviews'))&&table((page==='Reviews'&&!searching?'Products awaiting review (':'Products (')+visibleProducts.length+')',
           ['Name','Category','Price','Stock','Vendor','Status','Actions'],
           visibleProducts.map(p=>{
+            const vendor=isSample(p)?null:vendorById.get(p.vendor);
+            const actions={product:p,admin:true,vendor,disabled:demo,refresh:()=>router.refresh()};
             const item=<span className={s.product}>
               {p.sample&&!p.image?<i style={{backgroundPosition:(p.tile%4)*100/3+'% '+Math.floor(p.tile/4)*100/3+'%'}}/>:
                 <img src={p.image||'/trolley.png'} loading="lazy" alt=""/>}
               {p.name}
             </span>;
             return [
-              isPending(p)||p.paused||p.hidden?item:<a href={'/product/'+p._id}>{item}</a>,
+              isPending(p)?<ListingActions {...actions}>{item}</ListingActions>:p.paused||p.hidden?item:<a href={'/product/'+p._id}>{item}</a>,
               p.category,money(p.price),p.stock??'—',
-              isSample(p)?'—':vendors.find(v=>v._id===p.vendor)?.name||'—',
+              vendor?<span>{vendor.storeName||vendor.name}{isPending(p)&&<small style={{display:'block'}}>{vendor.email}</small>}</span>:'—',
               <em>{demo?(p.approved?'Live':'Pending'):listingStatus(p)}{p.paused&&isPending(p)?' · Pending':''}</em>,
-              <ListingActions product={p} admin disabled={demo} refresh={()=>router.refresh()}/>
+              <ListingActions {...actions}/>
             ];
           }))}
         {show('Categories')&&table('Categories',['Category','Live','Samples','Pending','Paused'],
@@ -168,7 +174,13 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
             const group=products.filter(p=>p.category===c);
             return [c,group.filter(p=>p.approved&&!p.paused).length,group.filter(isSample).length,group.filter(isPending).length,group.filter(p=>p.paused).length];
           }))}
-        {(show('Vendors')||show('Reviews'))&&table('Vendors',['Name','Email','Phone','Address','Products','Status'],vendors.filter(v=>(searching||page!=='Reviews'||!v.approved)&&match(v.name,v.email)).map(v=>[v.name,v.email,v.phone||'—',v.address||'—',products.filter(p=>p.vendor===v._id).length,v.approved?'Active':review('Approve vendor','auth',{id:v._id})]))}
+        {(show('Vendors')||show('Reviews'))&&table(page==='Reviews'?'Vendor applications':'Vendors',
+          ['Store / Owner','Email','Phone','Address','Products','Status','Actions'],
+          vendors.filter(v=>(searching||page!=='Reviews'||vendorStatus(v)==='Pending')&&match(v.name,v.email,v.storeName,v.phone)).map(v=>[
+            <button className={s.vendorName} onClick={()=>document.getElementById('vendor-details-'+v._id)?.click()}>{v.storeName||v.name}{v.storeName&&<small style={{display:'block'}}>{v.name}</small>}</button>,
+            v.email,v.phone||'—',[v.address,v.city,v.state,v.pinCode].filter(Boolean).join(', ')||'—',products.filter(p=>p.vendor===v._id).length,<em>{vendorStatus(v)}</em>,
+            <VendorReview key={v._id+'-'+v.__v} vendor={v} demo={demo} count={products.filter(p=>p.vendor===v._id).length}/>
+          ]))}
         {show('Customers')&&table('Customers',['Name','Email'],customers.filter(u=>match(u.name,u.email)).map(u=>[u.name,u.email]))}
       </div>
     </div>

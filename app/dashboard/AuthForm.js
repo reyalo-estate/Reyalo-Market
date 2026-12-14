@@ -1,7 +1,9 @@
-﻿import { useState } from 'react';
+import VendorFields from '../../components/VendorFields';
+import { useState } from 'react';
 import styles from './AuthForm.module.css';
 
 export default function AuthForm({ onSuccess, initialRegister = false, shopping = false }) {
+  const [role,setRole] = useState(()=> !shopping && typeof window!=='undefined' && new URLSearchParams(window.location.search).get('role')==='vendor' ? 'vendor' : 'customer');
   const [register, setRegister] = useState(initialRegister);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
@@ -77,11 +79,12 @@ export default function AuthForm({ onSuccess, initialRegister = false, shopping 
         {register && <small>Use at least 8 characters.</small>}
       </div>
       {register && !shopping && <label>Account type
-        <select name="role" defaultValue={new URLSearchParams(window.location.search).get('role') === 'vendor' ? 'vendor' : 'customer'}>
+        <select name="role" value={role} onChange={e=>setRole(e.target.value)}>
           <option value="customer">Customer</option>
           <option value="vendor">Vendor</option>
         </select>
       </label>}
+      {register && role==='vendor' && <VendorFields/>}
       {error && <span role="alert">{error}</span>}
       <button type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create Account' : 'Login'}</button>
     </form>

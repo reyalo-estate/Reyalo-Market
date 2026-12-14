@@ -1,0 +1,24 @@
+.modal{width:min(510px,94vw);max-height:88dvh;border:1px solid #cde5d6;border-radius:22px;padding:0;color:#133729;background:white;overflow-wrap:anywhere;box-shadow:0 24px 75px #00271842}
+.modal::backdrop{background:#082b207d;backdrop-filter:blur(5px)}
+.head{padding:22px;background:linear-gradient(125deg,#e1f9cf,#f1fbf6)}
+.head span{color:#196137;font-weight:650;font-size:13px}
+.head h2{margin:6px 0 0;font-size:23px}
+.head button{float:right;background:white;color:#185a38;border-radius:50%;padding:0;width:32px;height:32px;font-size:23px;margin:0}
+.modal dl{margin:10px 22px}
+.modal dl div{display:grid;grid-template-columns:32% minmax(0,1fr);gap:10px;border-bottom:1px solid #e5efe7;padding:10px 0;font-size:14px}
+.modal dt{color:#597265}
+.modal dd{margin:0;font-weight:600}
+.modal form{display:block;padding:0 22px 20px}
+.modal label{display:grid;gap:7px}
+.modal textarea{font:inherit;width:100%;padding:10px;border:1px solid #a6c4b2;border-radius:12px}
+.modal [role=alert]{color:#9e1e2a}
+div.actions{display:flex;gap:6px;flex-wrap:wrap}
+.modal>div.actions{padding:10px 22px 22px}
+div.actions button{margin:0;padding:8px 11px;border:0;background:#ecf4f0;color:#16452f;font-size:13px;font-weight:650;border-radius:9px}
+div.actions button[data-choice=Approve]{background:#096539;color:white}
+div.actions button[data-choice=Decline]{background:#fff0cf;color:#805110}
+div.actions button[data-choice=Delete]{background:#ffe5e5;color:#a21b29}
+div.actions button:hover{filter:brightness(.94)}
+div.actions button:disabled{opacity:.55;cursor:default}
+.modal .actions{margin-top:14px}
+.modal .actions button{flex:1;padding:12px;font-size:14px}

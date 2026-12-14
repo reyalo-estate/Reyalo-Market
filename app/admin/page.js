@@ -1,5 +1,5 @@
-﻿import { shipmentStatus } from '../../lib/shipment';
-﻿import { me } from '../../lib/server';
+import { shipmentStatus } from '../../lib/shipment';
+import { me } from '../../lib/server';
 import { User, Order } from '../../lib/models';
 import { samples } from '../../lib/samples';
 import {listings} from '../../lib/listings';
@@ -36,7 +36,7 @@ export default async function Admin({searchParams}) {
     <a href="/admin?preview=1">Explore demo dashboard →</a>
   </section></div>;
   const [users, products, orders] = await Promise.all([
-    User.find({role:{$in:['customer','vendor']}}).select('name email role approved phone address').lean(),
+    User.find({role:{$in:['customer','vendor']}}).select('name email role approved phone address storeName city state pinCode upiId declineReason __v').lean(),
     listings(true),
     Order.find({status:'Verified'}).select('name total createdAt items subs.awb').sort('-createdAt').lean()
   ]);
