@@ -46,7 +46,7 @@ export default function Customer({user,orders,refresh}) {
   return <div className={s.account}>
     <section className={s.hero}>
       <div className={s.avatar}>{initials}</div>
-      <div><small>MY ACCOUNT</small><h1>Welcome, {name.split(' ')[0]}!</h1><span>{user.email}</span></div>
+      <div><small>MY ACCOUNT</small><h1>Welcome, {name.split(' ')[0]}!</h1><span>{user.email||user.phone}</span></div>
       <button disabled={busy} onClick={async()=>{if(await ask(logoutDialog))save('/api/auth','POST',{logout:true})}}><Icon name="Logout"/>Log out</button>
     </section>
     <div className={s.shortcuts}>
@@ -62,13 +62,13 @@ export default function Customer({user,orders,refresh}) {
         </div>
         {editing?<form onSubmit={e=>{e.preventDefault();save('/api/auth','PUT',Object.fromEntries(new FormData(e.currentTarget)));}}>
           <label>Full name<input name="name" defaultValue={user.name} autoComplete="name" required maxLength={80}/></label>
-          <label>Mobile number<input name="phone" type="tel" defaultValue={user.phone} autoComplete="tel" placeholder="10-digit number"/></label>
+          <label>Mobile number<input name="phone" type="tel" required defaultValue={user.phone} autoComplete="tel" placeholder="10-digit number"/></label>
           <label>Delivery address<textarea name="address" autoComplete="street-address" defaultValue={user.address} rows="3" maxLength={400} placeholder="House, street, city and PIN code"/></label>
           <div className={s.row}><button type="submit" className={s.primary} disabled={busy}>Save changes</button>
           <button type="button" disabled={busy} onClick={()=>{setEditing(false);setMessage('');}}>Cancel</button></div>
         </form>:<dl>
           <dt>Full name</dt><dd>{name}</dd>
-          <dt>Email address</dt><dd>{user.email}</dd>
+          <dt>Email address</dt><dd>{user.email||'Not added'}</dd>
           <dt>Mobile number</dt><dd>{user.phone||'Not added'}</dd>
           <dt>Delivery address</dt><dd>{user.address||'Not added'}</dd>
         </dl>}

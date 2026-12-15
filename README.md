@@ -2,7 +2,19 @@
 
 Reyalo Market is a multi-vendor marketplace for everyday products. Shoppers browse listings, save favourites and send a cart enquiry through WhatsApp. Vendors manage their own inventory. A Super Admin reviews new vendors and product listings before they appear in the store.
 
-**The cart supports WhatsApp enquiries.** Sending a cart message does not create an order, reserve stock or collect a payment. The shopper and seller confirm availability, delivery and final pricing in the conversation.
+**The cart supports WhatsApp enquiries.** Sending a cart message does not create an order, reserve stock or collect a payment. All enquiries go to the Super Admin at **+91 7275331356**. The admin uses the product ID to find the listing, checks with the vendor and replies to the customer manually.
+
+## Reyalo Market website flow
+
+| Stage | What happens |
+| --- | --- |
+| Guest shopping | Anyone can explore products, save favourites and send a WhatsApp enquiry without an account. |
+| Vendor registration | The Super Admin reviews the application. Only approved vendors see **Add product**. |
+| Product review | The Super Admin checks each submission before publication and can edit, pause or delete listings. A vendor can edit or delete only their own products. |
+| Paid checkout | A customer signs in or creates an account, pays the vendor directly by UPI and submits the UTR. |
+| Payment verification | The vendor checks bank credit. The Super Admin then gives final approval before dispatch. |
+| Commission | Each verified sale earns the Super Admin 5%. On a ₹1,000 sale the vendor receives ₹1,000 and separately pays ₹50 to the Super Admin. |
+| Payment history | Vendors see their own submitted payments and commission balances. The Super Admin sees all vendors in **Payments** and records commission receipts. |
 
 ## How shopping works
 
@@ -29,16 +41,16 @@ The catalog includes 16 sample products across eight categories. Samples appear 
 
 ### Registration and sign-in
 
-- Open `/dashboard` and choose **Create Account**. Enter a name, email and a password of at least eight characters. Select Customer or Vendor.
-- In development, enter the six-digit registration code printed in the terminal running `npm run dev`. Codes expire after five minutes, allow five attempts and have a 30-second request cooldown.
-- Existing users sign in with email and password. The dashboard opens according to the account role. The signed session cookie lasts up to seven days or until logout.
+- Open `/dashboard` and choose **Create Account**. Enter a name, mobile number and a password of at least eight characters. Select Customer or Vendor.
+- Customers may leave email blank. Vendors must provide both mobile and email. Registration signs the user in immediately.
+- Existing users sign in with a registered mobile number or email and password. The dashboard opens according to the account role. The signed session cookie lasts up to seven days or until logout.
 - Registration through the cart creates a customer account. Vendors should register through the seller link or the account page.
 
 ### Vendor and product approval
 
 1. A new vendor account enters the Super Admin review queue. The vendor can edit their profile while waiting.
 2. The Super Admin opens **Reviews**, checks the vendor details and approves the account.
-3. The approved vendor selects **Add product** and enters a name, category, description, price, stock, optional original price and image URL.
+3. The approved vendor selects **Add product** and enters a name, category, description, price, stock, optional original price, up to four photos and one video. A cover photo URL is also supported.
 4. The product enters a separate review queue. The Super Admin checks the listing and approves it for publication.
 5. The vendor can manage only their own products. Changing listing details sends the product back for approval. Updating stock through **Stock** takes effect directly.
 
@@ -161,7 +173,7 @@ The application uses Next.js 14 with the App Router, React 18, CSS Modules and F
 ## Configuration and current limits
 
 - **WhatsApp** — Update the destination in `lib/contact.js`. Cart message formatting lives in `app/checkout/cart.js`.
-- **Registration** — Terminal OTP delivery is development-only. Production registration is disabled until a delivery provider is configured.
+- **Registration** — Contacts are not verified by OTP. On existing databases run `node --env-file=.env scripts/account-indexes.js` after retiring older builds to replace the legacy email index. The script preserves user documents. Set `NEXT_PUBLIC_SITE_URL` to the public website origin if the domain changes.
 - **Order history** — Existing confirmed orders can still be tracked. WhatsApp enquiries do not populate order history or sales reports.
 - **Newsletter** — The form stores subscriptions in MongoDB. Automatic campaign delivery is not connected.
 - **Location** — The browser may ask for location permission. The current app does not save coordinates or send them to the server.

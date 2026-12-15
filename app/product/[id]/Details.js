@@ -1,4 +1,5 @@
 ﻿'use client';
+import {enquiryLink} from '../../checkout/cart';
 import CartPrompt from '../../../components/CartPrompt';
 import {useRef,useState} from 'react';
 import {useShopping} from '../../../lib/useShopping';
@@ -67,7 +68,8 @@ export default function Details({product:p,related,seller}) {
           <button aria-pressed={saved} onClick={()=>toggleWishlist(p._id)}>{saved?'♥ Saved':'♡ Wishlist'}</button>
         </div>
         <div role="status">{error||added===p._id?<p>{error||'Added to cart.'} <a href="/checkout">View cart →</a></p>:null}</div>
-        {p.sample&&<small>Open your cart to enquire about availability on WhatsApp.</small>}
+        <a className={s.enquiry} href={enquiryLink([{...p,qty}],'Please check this product with the vendor.')} target="_blank" rel="noopener noreferrer">Enquire on WhatsApp ↗</a>
+        <small>Reyalo Market will check with the seller and reply. No sign-in required.</small>
       </div>
     </section>
     {promptProps && <CartPrompt {...promptProps}/> }

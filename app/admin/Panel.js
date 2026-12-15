@@ -11,7 +11,7 @@ import s from './admin.module.css';
 
 const money=n=>'₹'+n.toLocaleString('en-IN');
 const date=value=>new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
-const sections=['Dashboard','Reviews','Orders','Products','Categories','Vendors','Customers','Reports'];
+const sections=['Dashboard','Reviews','Orders','Payments','Products','Categories','Vendors','Customers','Reports'];
 const colors=['#108354','#edae38','#68beb0','#df7469'];
 const day=86400000;
 
@@ -118,7 +118,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
   return <div className={s.shell}>
     <aside className={s.side}>
       <a href="/" className={s.logo}><img src="/trolley.png" alt=""/>Reyalo <b>Market</b></a>
-      <nav>{sections.map(p=><button key={p} aria-current={!searching&&page===p?'page':undefined} onClick={()=>go(p)}><Icon name={p==='Reviews'?'Bell':p}/>{p}{p==='Reviews'&&<em>{waiting}</em>}</button>)}</nav>
+      <nav>{sections.filter(p=>!demo||p!=='Payments').map(p=><button key={p} aria-current={!searching&&page===p?'page':undefined} onClick={()=>go(p)}><Icon name={p==='Reviews'?'Bell':p}/>{p}{p==='Reviews'&&<em>{waiting}</em>}</button>)}</nav>
       <div className={s.promo}><img src="/trolley.png" width="76" alt=""/><h2>Reyalo Market</h2><p>Explore the storefront from a shopper’s perspective.</p><a href="/">Visit store →</a></div>
     </aside>
     <div className={s.workspace}>
@@ -146,7 +146,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
             {p?.sample?<i style={{backgroundPosition:(p.tile%4)*100/3+'% '+Math.floor(p.tile/4)*100/3+'%'}}/>:<img src={p?.image||'/trolley.png'} alt=""/>}
             <div>{name}<small>{p?.category}</small></div><em>{count} sold</em></div>)}</section></div>
         </>}
-        {!demo&&(home||show('Orders')||page==='Vendors')&&<Payments role="admin"/>}
+        {!demo&&(home||show('Orders')||page==='Vendors'||page==='Payments')&&<Payments role="admin"/>}
     {show('Orders')&&orderTable((searching?orders:recent).filter(o=>match(o.name,o._id,o.status,...o.items.map(i=>i.name))))}
         {!searching&&page==='Products'&&<div><select aria-label="Product status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>
           {['All','Live','Pending','Paused','Sample','Hidden sample'].map(f=><option key={f}>{f}</option>)}
@@ -181,7 +181,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
             v.email,v.phone||'—',[v.address,v.city,v.state,v.pinCode].filter(Boolean).join(', ')||'—',products.filter(p=>p.vendor===v._id).length,<em>{vendorStatus(v)}</em>,
             <VendorReview key={v._id+'-'+v.__v} vendor={v} demo={demo} count={products.filter(p=>p.vendor===v._id).length}/>
           ]))}
-        {show('Customers')&&table('Customers',['Name','Email'],customers.filter(u=>match(u.name,u.email)).map(u=>[u.name,u.email]))}
+        {show('Customers')&&table('Customers',['Name','Mobile','Email'],customers.filter(u=>match(u.name,u.email,u.phone)).map(u=>[u.name,u.phone||'—',u.email||'—']))}
       </div>
     </div>
   </div>

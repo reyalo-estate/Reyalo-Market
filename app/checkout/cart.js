@@ -5,7 +5,7 @@ export const total = items => items.reduce((n,item)=>n+item.price*item.qty,0);
 
 export function enquiryLink(items, question) {
   const lines = items.map((item,index) =>
-    (index+1)+'. '+item.name+(item.sample?' (sample)':'')+
+    (index+1)+'. '+item.name+(item.sample?' (sample)':'')+((item.id||item._id)?' · ID '+(item.id||item._id):'')+
     ' — '+item.qty+' × '+money(item.price)+' = '+money(item.qty*item.price)
   );
   const text = [

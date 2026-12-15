@@ -1,10 +1,19 @@
 import {parseVendor} from '../../../lib/vendorProfile.js';
-import { issueOtp, consumeOtp } from '../../../lib/otp.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers.js';
 import { db, me, fail } from '../../../lib/server.js';
 import { User, Product } from '../../../lib/models.js';
+function mobileNumber(value){
+  if(typeof value!=='string')return '';
+  const number=value.trim().replace(/^\+91[ -]?/,'');
+  return /^\d{10}$/.test(number)?number:'';
+}
+
+// Older profiles may have saved a country prefix.
+function phoneFilter(phone){
+  return {$in:[phone,'+91'+phone,'+91 '+phone,'+91-'+phone]};
+}
 export async function GET(req) {
   const user = await me();
   if (new URL(req.url).searchParams.has('summary')) return Response.json({ name: user?.name || '', authenticated: !!user });
@@ -17,41 +26,38 @@ export async function POST(req) {
   if (b.logout) { cookies().delete('token'); return Response.json({}); }
   if (!process.env.JWT_SECRET) return fail('Session setup is incomplete', 503);
   await db();
+  const email=typeof b.email==='string'?b.email.trim().toLowerCase():'';
+  const password=typeof b.password==='string'?b.password:'';
+  const validEmail=email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   let user;
-  if (b.challenge !== undefined) {
-    const record = await consumeOtp(b.challenge, b.code);
-    if (!record) return fail('Invalid or expired code. After 5 attempts, start again.', 401);
-    if (record.registration?.password) {
-      try {
-        user = await User.create({ ...record.registration, email: record._id });
-      } catch (error) {
-        if (error.code === 11000) return fail('Account already exists. Please log in.', 409);
-        throw error;
-      }
+  if(b.register===true){
+    const role=b.role==='vendor'?'vendor':'customer';
+    const name=typeof b.name==='string'?b.name.trim():'';
+    const phone=mobileNumber(b.phone);
+    if(!phone)return fail('Enter a 10-digit mobile number.');
+    if((role==='vendor'||email)&&!validEmail)return fail('Enter a valid email address.');
+    if(!name||name.length>80||password.length<8)return fail('Enter a full name and a password of at least 8 characters.');
+    const registration={name,role,approved:role==='customer',phone,...(email?{email}:{})};
+    if(role==='vendor'){
+      const profile=parseVendor({...b,phone});
+      if(profile.error)return fail(profile.error);
+      Object.assign(registration,profile.fields);
     }
-    if (!user) return fail('Please log in again.', 401);
-  } else {
-    const email = typeof b.email === 'string' ? b.email.trim().toLowerCase() : '';
-    const password = typeof b.password === 'string' ? b.password : '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return fail('Enter a valid email address.');
-    user = await User.findOne({ email });
-    if (b.register === true) {
-      if (process.env.NODE_ENV !== 'development') return fail('OTP delivery is not configured.', 503);
-      const name = typeof b.name === 'string' ? b.name.trim() : '';
-      if (user || !name || password.length < 8) return fail('Use a new email, full name and a password of 8+ characters.');
-      const role = b.role === 'vendor' ? 'vendor' : 'customer';
-      const registration = { name, password: await bcrypt.hash(password, 10), role, approved: role === 'customer' };
-      if (role === 'vendor') {
-        const profile = parseVendor(b);
-        if (profile.error) return fail(profile.error);
-        Object.assign(registration, profile.fields);
-      }
-      const challenge = await issueOtp(email, registration);
-      if (!challenge) return fail('Wait 30 seconds before requesting another code.', 429);
-      return Response.json({ challenge });
-    } else if (!user || !(await bcrypt.compare(password, user.password))) {
-      return fail('Wrong email or password', 401);
+    await User.init();
+    if(await User.exists({phone:phoneFilter(phone)}))return fail('Mobile number already registered. Please log in.',409);
+    registration.password=await bcrypt.hash(password,10);
+    try{
+      user=await User.create(registration);
+    }catch(error){
+      if(error.code===11000)return fail('Email or mobile number already registered. Please log in.',409);
+      throw error;
     }
+  }else{
+    const phone=mobileNumber(b.identifier??b.phone??email);
+    const login=typeof b.identifier==='string'?b.identifier.trim().toLowerCase():email;
+    if(!phone&&!login)return fail('Enter your mobile number or email.');
+    user=await User.findOne(phone?{phone:phoneFilter(phone)}:{email:login});
+    if(!password||!user||!(await bcrypt.compare(password,user.password)))return fail('Wrong email, mobile number or password.',401);
   }
   cookies().set('token', jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' }), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 604800 });
   return Response.json({ name: user.name });
@@ -89,19 +95,26 @@ export async function PUT(req) {
   if (!['customer', 'vendor'].includes(user?.role)) return fail('Please sign in.', 403);
   const data = await req.json().catch(() => null);
   const clean = key => typeof data?.[key] === 'string' ? data[key].trim() : '';
-  const name = clean('name'), phone = clean('phone'), address = clean('address');
+  const name = clean('name'), phone = mobileNumber(data?.phone), address = clean('address');
   if (!name || name.length > 80) return fail('Enter your full name (up to 80 characters).');
-  if (phone && !/^(?:\+91[ -]?)?\d{10}$/.test(phone)) return fail('Enter a 10-digit mobile number, optionally with +91.');
+  if(!phone)return fail('Enter a 10-digit mobile number.');
+  if(phone!==mobileNumber(user.phone)&&await User.exists({_id:{$ne:user._id},phone:phoneFilter(phone)}))
+    return fail('Mobile number already registered.',409);
   if (address.length > 400) return fail('Keep the address under 400 characters.');
   let fields = {name,phone,address};
   if (user.role === 'vendor') {
-    const profile = parseVendor(data);
+    const profile = parseVendor({...data,phone});
     if (profile.error) return fail(profile.error);
     fields = {name,...profile.fields,declineReason:null};
   }
   const filter={_id:user._id,role:user.role};
   if(user.role==='vendor')filter.__v=user.__v??{$exists:false};
-  const result=await User.updateOne(filter,{$set:fields,$inc:{__v:1}});
+  let result;
+  try{result=await User.updateOne(filter,{$set:fields,$inc:{__v:1}});}
+  catch(error){
+    if(error.code===11000)return fail('Mobile number already registered.',409);
+    throw error;
+  }
   if(!result.matchedCount)return fail('Profile changed. Please refresh.',409);
   return Response.json({ name, phone, address });
 }

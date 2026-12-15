@@ -110,5 +110,4 @@ main:has(> .card[data-register="false"])::before {
     padding-block:32px 60px;
   }
 }
-.card input[name="code"] {text-align:center;letter-spacing:.35em;font-size:22px;font-weight:650}
 .card p {line-height:1.5;color:#3c5646;font-size:14px}

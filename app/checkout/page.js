@@ -82,7 +82,7 @@ export default function Cart() {
             <path fill="currentColor" stroke="none" d="M8 6.8q1-1 2 2l.3 1-1.1 1q1 2.5 4.1 3.7l1.2-1.5 2.8 1.3q.5 2.7-2.8 3C9 16 4.2 9.5 8 6.8"/>
           </svg>Enquire on WhatsApp
         </a>
-        <small>Review your full cart and tap Send in WhatsApp to reach {contactNumber}.</small>
+        <small>Tap Send in WhatsApp to reach Reyalo Market at {contactNumber}. Our team checks with the vendor and replies to you.</small>
       </aside>
     </div>}
   </div>;

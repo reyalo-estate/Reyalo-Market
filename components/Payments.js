@@ -40,9 +40,10 @@ export default function Payments({role}){
   if(customer&&!submitted.length&&!reservation&&!error)return null;
   return <section className={s.box}>
     {reservation&&<a href={'/buy?order='+reservation._id}>Resume checkout · {reservation.items[0].name} →</a>}
-    {(!customer||submitted.length>0)&&<h3>{customer?'Submitted UPI payments':vendor?'Admin commission · 5%':'Vendor commissions · 5%'}</h3>}
-    {!customer&&<p><strong>{money(due)} due to admin</strong> · Calculated on verified sales. Paid separately by the vendor.</p>}
+    {(!customer||submitted.length>0)&&<h3>{customer?'Submitted UPI payments':vendor?'My payment history':'Vendor payment history'}</h3>}
+    {!customer&&<p><strong>{money(due)} due to Super Admin</strong> · Vendors receive payments directly and pay 5% of each verified sale separately.</p>}
     {error&&<p role="alert">{error}</p>}
+    {!customer&&!submitted.length&&!error&&<p>No submitted payments yet.</p>}
     {submitted.length>0&&<div className={s.list}>{submitted.map(o=><article key={o._id}>
         <strong>{o.items[0].name} × {o.items[0].qty} · {money(o.total)}</strong>
         <p>{o.store} · {o.name} · #{o._id} · {new Date(o.submittedAt||o.createdAt).toLocaleString('en-IN')}</p>

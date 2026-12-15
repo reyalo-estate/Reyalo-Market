@@ -66,14 +66,18 @@ export default function Buy({searchParams:q}){
         <p>{order?.items[0].qty||qty} × ₹{item.price}</p>
         <h2>Total ₹{total.toLocaleString('en-IN')}</h2>
         {order?<><strong>{order.store}</strong><p>Order #{order._id}</p><b>{order.status}</b></>:
-          <><a className={s.link} href={message(null)}>WhatsApp enquiry ↗</a><p>Ask about availability and delivery before ordering.</p></>}
+          <><a className={s.link} href={message(null)}>WhatsApp enquiry ↗</a><p>No sign-in required. Reyalo Market checks availability and delivery with the vendor and replies to you.</p></>}
       </section>
       <section className={s.box}>
         {!order?<><h2>Direct UPI payment</h2>
           {product.sample?<p>Preview item · WhatsApp enquiries only.</p>:!user?
-            login?<AuthForm shopping onSuccess={()=>location.reload()}/>:<button onClick={()=>setLogin(true)}>Sign in to pay</button>:
+            login?<AuthForm shopping initialRegister={login==='register'} onSuccess={()=>location.reload()}/>:
+            <><p>A customer account is required for paid orders. Payment goes directly to the vendor.</p>
+              <button onClick={()=>setLogin('login')}>Sign in to pay</button>
+              <button onClick={()=>setLogin('register')}>Create account</button></>:
             user.role!=='customer'?<p>Sign in with a customer account to pay.</p>:
             <form onSubmit={e=>send(e,'reserve')}>
+              <p>Your UPI payment goes directly to the vendor. Both the vendor and Reyalo Market review the payment before dispatch.</p>
               <label>Mobile number<input name="phone" type="tel" required defaultValue={user.phone}/></label>
               <label>Delivery address with PIN code<textarea name="address" maxLength={400} required defaultValue={user.address}/></label>
               <button disabled={busy}>Reserve &amp; continue to UPI</button>

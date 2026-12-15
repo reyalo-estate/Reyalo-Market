@@ -7,14 +7,16 @@
   ]},
   { name: 'Cart & WhatsApp', items: [
     ['Can I shop without an account?', 'Yes. Select Add to Cart, then Continue as Guest. You can adjust quantities and send your cart to Reyalo Market on WhatsApp without signing in.'],
+    ['Who receives my enquiry?', 'All product enquiries go to Reyalo Market at +91 7275331356. Our team checks the details with the vendor and replies to you.'],
+    ['Do I need an account to pay?', 'Yes. Sign in or create a customer account under Buy Now. Pay the vendor directly by UPI and submit your UTR. The vendor checks bank credit and the Super Admin gives final approval.'],
     ['How do I send my cart on WhatsApp?', 'Open your cart, check the quantities and type any questions in the message box. Select Enquire on WhatsApp. Review the message and tap Send in WhatsApp.', '/checkout', 'Open cart'],
     ['Does sending an enquiry place an order?', 'No. The message starts a conversation with Reyalo Market. Confirm the available items, final price and delivery arrangements in the chat.'],
     ['What information goes into my WhatsApp message?', 'The draft includes product names, quantities, prices, subtotals, an estimated total and your question. Your saved address is not added automatically. You can edit the draft before sending.'],
     ['How do I change quantities or remove a product?', 'Use + or − beside a product in the cart. Choose Remove to take it out completely. The cart value and message update with your changes.', '/checkout', 'Review cart']
   ]},
   { name: 'My account', items: [
-    ['How do I create an account?', 'Open Login, choose Create Account and enter your name, email and a password of at least eight characters. Select Customer and follow the verification step.', '/dashboard', 'Go to login'],
-    ['Do I need an OTP every time I log in?', 'No. Existing accounts use an email address and password. New accounts require a six-digit verification code. During testing, the code appears in the server terminal and expires after five minutes.'],
+    ['How do I create an account?', 'Open Login, choose Create Account and enter your name, mobile number and a password of at least eight characters. Email is optional for customers and required for vendors.', '/dashboard', 'Go to login'],
+    ['How do I sign in?', 'Use your registered mobile number or email address and password. Registration and sign-in do not require a one-time code.'],
     ['How do I update my contact details?', 'Sign in and select Edit next to My profile. Update your name, mobile number or delivery address, then select Save changes.', '/dashboard', 'My account']
   ]},
   { name: 'Delivery', items: [
@@ -25,6 +27,7 @@
   { name: 'Selling on Reyalo', items: [
     ['How do I become a vendor?', 'Choose Create Account and select Vendor. After registration, an admin reviews your vendor profile. Once approved, you can add your first product from the vendor dashboard.', '/dashboard?role=vendor', 'Start registration'],
     ['Why is my product still pending?', 'Vendor approval and product approval are separate. Each new listing goes to the admin for review before shoppers can see it. Check the Products tab for its current status.'],
+    ['How does vendor commission work?', 'Customers pay the vendor directly. The vendor owes Reyalo Market 5% of each verified sale. Both dashboards show the payment history and outstanding commission.'],
     ['Can I edit my products and update stock?', 'Yes. Use Stock to change available units directly. Use Edit to change the name, image, description or price. These edits return the listing to admin review. A paused listing stays hidden until an admin resumes it.', '/vendor-preview', 'Preview the vendor dashboard']
   ]}
 ];

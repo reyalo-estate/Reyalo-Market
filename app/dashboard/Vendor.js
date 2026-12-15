@@ -66,7 +66,7 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
     </section>
     {user.declineReason&&<p role="status"><strong>Application declined</strong> · {user.declineReason} <button onClick={()=>open('Profile')}>Update and resubmit</button></p>}
     {!user.approved&&!user.declineReason&&<p role="status">Your profile is under review. You can add products after admin approval.</p>}
-    {!preview&&<Payments role="vendor"/>}
+    {user.approved&&!preview&&<Payments role="vendor"/>}
     <div className={s.stats}>{stats.map(([icon,label,value,note])=><button key={label} onClick={()=>{
       open(icon==='Products'||icon==='Categories'?'Products':'Orders');
       if(icon==='Categories')setFilter('Low stock');
@@ -86,8 +86,8 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
         <button onClick={()=>open('Orders')}>To dispatch · {dispatch} →</button>
       </aside>
       <section className={s.panel}>
-        <div className={s.tabs}>{['Products','Orders','Profile','Add product'].map(t=>
-          <button key={t} aria-pressed={tab===t} disabled={busy||(t==='Add product'&&!user.approved)} onClick={()=>open(t)}>{t==='Add product'?'+ Add product':t}</button>)}</div>
+        <div className={s.tabs}>{['Products','Orders','Profile',...(user.approved?['Add product']:[])].map(t=>
+          <button key={t} aria-pressed={tab===t} disabled={busy} onClick={()=>open(t)}>{t==='Add product'?'+ Add product':t}</button>)}</div>
         {message&&<p role="status">{message}</p>}
         {tab==='Products'&&<>
           <div className={s.search}>
@@ -112,7 +112,7 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
           <VendorFields user={user}/>
           <button disabled={locked}>{user.declineReason?'Save and resubmit':'Save profile'}</button>
         </form>}
-        {tab==='Add product'&&<form className={s.form} onSubmit={e=>{e.preventDefault();save('products','POST',fields(e),'Product submitted for approval.')}}>
+        {user.approved&&tab==='Add product'&&<form className={s.form} onSubmit={e=>{e.preventDefault();save('products','POST',fields(e),'Product submitted for approval.')}}>
           <label>Product name<input name="name" required/></label>
           <CategoryField products={products}/>
           <label>Price (₹)<input type="number" min="1" name="price" required/></label>

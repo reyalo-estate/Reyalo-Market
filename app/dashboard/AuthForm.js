@@ -7,7 +7,6 @@ export default function AuthForm({ onSuccess, initialRegister = false, shopping 
   const [register, setRegister] = useState(initialRegister);
   const [visible, setVisible] = useState(false);
   const [error, setError] = useState('');
-  const [challenge, setChallenge] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function submit(event) {
@@ -20,7 +19,7 @@ export default function AuthForm({ onSuccess, initialRegister = false, shopping 
       const response = await fetch('/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(challenge ? { challenge, code: fields.code } : { ...fields, register })
+        body: JSON.stringify({ ...fields, register })
       });
       if (!response.ok) {
         const data = await response.json();
@@ -28,11 +27,6 @@ export default function AuthForm({ onSuccess, initialRegister = false, shopping 
         return;
       }
       const result = await response.json();
-      if (result.challenge) {
-        setVisible(false);
-        setChallenge(result.challenge);
-        return;
-      }
       await onSuccess(result);
     } catch {
       setError('Could not connect. Please try again.');
@@ -41,27 +35,21 @@ export default function AuthForm({ onSuccess, initialRegister = false, shopping 
     }
   }
 
-  if (challenge) return <section className={styles.card} data-register="false">
-    <h1>Verify OTP</h1>
-    <p>Enter the 6-digit code from the server terminal marked <strong>Reyalo OTP {challenge.slice(0, 6)}</strong>. It expires in 5 minutes.</p>
-    <form key="otp" onSubmit={submit}>
-      <label>One-time password
-        <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required autoFocus />
-      </label>
-      {error && <span role="alert">{error}</span>}
-      <button type="submit" disabled={busy}>{busy ? 'Verifying…' : 'Verify & Create Account'}</button>
-    </form>
-    <div className={styles.switcher}>
-      Need another code? Restart after 30 seconds.
-      <button type="button" disabled={busy} onClick={() => { setChallenge(''); setError(''); }}>Back to registration</button>
-    </div>
-  </section>;
-
   return <section className={styles.card} data-register={register}>
     <h1>{register ? 'Create Account' : 'Login'}</h1>
     <form onSubmit={submit}>
-      {register && <label>Full name<input name="name" autoComplete="name" required /></label>}
-      <label>Email address<input name="email" type="email" autoComplete="email" required /></label>
+      {register?<>
+
+        <label>Full name<input name="name" autoComplete="name" required maxLength={80}/></label>
+        {!shopping&&<label>Account type
+          <select name="role" value={role} onChange={e=>setRole(e.target.value)}>
+            <option value="customer">Customer</option>
+            <option value="vendor">Vendor</option>
+          </select>
+        </label>}
+        <label>Mobile number<input name="phone" type="tel" autoComplete="tel" placeholder="10-digit mobile number" required/></label>
+        <label>Email address{role==='customer'?' (optional)':''}<input name="email" type="email" autoComplete="email" required={role==='vendor'}/></label>
+      </>:<label>Mobile number or email<input name="identifier" autoComplete="username" autoCapitalize="none" required/></label>}
       <div className={styles.password}>
         <label htmlFor="auth-password">Password</label>
         <div className={styles.field}>
@@ -78,13 +66,7 @@ export default function AuthForm({ onSuccess, initialRegister = false, shopping 
         </div>
         {register && <small>Use at least 8 characters.</small>}
       </div>
-      {register && !shopping && <label>Account type
-        <select name="role" value={role} onChange={e=>setRole(e.target.value)}>
-          <option value="customer">Customer</option>
-          <option value="vendor">Vendor</option>
-        </select>
-      </label>}
-      {register && role==='vendor' && <VendorFields/>}
+      {register && role==='vendor' && <VendorFields hidePhone/>}
       {error && <span role="alert">{error}</span>}
       <button type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create Account' : 'Login'}</button>
     </form>
