@@ -65,7 +65,7 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
       </div>
     </section>
     {user.declineReason&&<p role="status"><strong>Application declined</strong> · {user.declineReason} <button onClick={()=>open('Profile')}>Update and resubmit</button></p>}
-    {!user.approved&&!user.declineReason&&<p role="status">Your profile is under review. You can add products after admin approval.</p>}
+    {!user.approved&&!user.declineReason&&<p role="status">Application submitted to the Super Admin. You can add products after approval. <button type="button" disabled={busy} onClick={()=>refresh()}>Check status</button></p>}
     {user.approved&&!preview&&<Payments role="vendor"/>}
     <div className={s.stats}>{stats.map(([icon,label,value,note])=><button key={label} onClick={()=>{
       open(icon==='Products'||icon==='Categories'?'Products':'Orders');

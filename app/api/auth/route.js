@@ -17,7 +17,7 @@ function phoneFilter(phone){
 export async function GET(req) {
   const user = await me();
   if (new URL(req.url).searchParams.has('summary')) return Response.json({ name: user?.name || '', authenticated: !!user });
-  const pending = user?.role === 'admin' ? await User.find({ role: 'vendor', approved: false, declineReason:null }).select('name email') : [];
+  const pending = user?.role === 'admin' ? await User.find({ role: 'vendor', approved: false, declineReason:null }).select('name email phone storeName') : [];
   return Response.json({ user, pending });
 }
 export async function POST(req) {
@@ -31,7 +31,8 @@ export async function POST(req) {
   const validEmail=email.length<=254&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   let user;
   if(b.register===true){
-    const role=b.role==='vendor'?'vendor':'customer';
+    const role=b.role??'customer';
+    if(!['customer','vendor'].includes(role))return fail('Select Customer or Vendor.');
     const name=typeof b.name==='string'?b.name.trim():'';
     const phone=mobileNumber(b.phone);
     if(!phone)return fail('Enter a 10-digit mobile number.');
@@ -53,14 +54,15 @@ export async function POST(req) {
       throw error;
     }
   }else{
-    const phone=mobileNumber(b.identifier??b.phone??email);
-    const login=typeof b.identifier==='string'?b.identifier.trim().toLowerCase():email;
-    if(!phone&&!login)return fail('Enter your mobile number or email.');
+    const value=b.identifier??b.phone??email;
+    const login=typeof value==='string'?value.trim().toLowerCase():'';
+    const phone=mobileNumber(login);
+    if(!password||(!phone&&(!login.includes('@')||login.length>254)))return fail('Enter your registered mobile number or email and password.');
     user=await User.findOne(phone?{phone:phoneFilter(phone)}:{email:login});
-    if(!password||!user||!(await bcrypt.compare(password,user.password)))return fail('Wrong email, mobile number or password.',401);
+    if(!user?.password||!(await bcrypt.compare(password,user.password)))return fail('Wrong email, mobile number or password.',401);
   }
   cookies().set('token', jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '7d' }), { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', maxAge: 604800 });
-  return Response.json({ name: user.name });
+  return Response.json({name:user.name,role:user.role,approved:user.approved});
 }
 export async function PATCH(req) {
   if ((await me())?.role !== 'admin') return fail('Admin only', 403);

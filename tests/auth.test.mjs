@@ -32,6 +32,8 @@ test('Mobile signup without email and duplicate phone protection',async()=>{
   await send({...form,phone:'123'},400);
   await send({...form,phone:'+91 9000000001'});
   await send({...form,phone:'9000000002',email:''});
+  assert.equal(users[0].role,'customer');
+  assert.equal(users[0].approved,true);
   assert.ok(!users[0].email);
   assert.notEqual(users[0].password,password);
   await send({...form,phone:'9000000001'},409);
@@ -43,10 +45,17 @@ test('Vendor requires both contacts and remains pending after sign-in',async()=>
   const email='store@example.invalid',phone='9000000003';
   await send({...form,email},400);
   await send({...form,phone},400);
-  await send({...form,email,phone});
+  await send({...form,email,phone,approved:true});
   assert.equal(lookup({email}).approved,false);
   await send({identifier:email.toUpperCase()});
   await send({identifier:'+91'+phone});
   await send({email});
   await send({...form,phone:'9000000004',email},409);
+});
+
+test('Only public signup roles are accepted and login requires valid credentials',async()=>{
+  await send({register:true,role:'admin',name:'Guest',phone:'9000000011'},400);
+  await send({identifier:'',password:''},400);
+  await send({identifier:'9000000099'},401);
+  await send({identifier:'not-a-mobile'},400);
 });

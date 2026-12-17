@@ -80,7 +80,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
     ranks.set(item.product,r);
   }
   const top=[...ranks.values()].sort((a,b)=>b.count-a.count);
-  function go(p){setStatusFilter('All');setPage(p);setQ('');window.scrollTo(0,0)}
+  function go(p){if(!demo&&['Reviews','Vendors','Customers'].includes(p))router.refresh();setStatusFilter('All');setPage(p);setQ('');window.scrollTo(0,0)}
   async function logout(){
     if(demo||busy||!await ask(logoutDialog))return;
     setBusy(true);
@@ -181,7 +181,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
             v.email,v.phone||'—',[v.address,v.city,v.state,v.pinCode].filter(Boolean).join(', ')||'—',products.filter(p=>p.vendor===v._id).length,<em>{vendorStatus(v)}</em>,
             <VendorReview key={v._id+'-'+v.__v} vendor={v} demo={demo} count={products.filter(p=>p.vendor===v._id).length}/>
           ]))}
-        {show('Customers')&&table('Customers',['Name','Mobile','Email'],customers.filter(u=>match(u.name,u.email,u.phone)).map(u=>[u.name,u.phone||'—',u.email||'—']))}
+        {show('Customers')&&table('Customers',['Name','Mobile','Email','Delivery address','Account ID'],customers.filter(u=>match(u.name,u.email,u.phone,u._id)).map(u=>[u.name,u.phone||'—',u.email||'—',u.address||'—',u._id]))}
       </div>
     </div>
   </div>

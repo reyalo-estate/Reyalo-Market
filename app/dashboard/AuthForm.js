@@ -22,11 +22,12 @@ export default function AuthForm({ onSuccess, initialRegister = false, shopping 
         body: JSON.stringify({ ...fields, register })
       });
       if (!response.ok) {
-        const data = await response.json();
-        setError(data.error || 'Please try again.');
+        const data = await response.json().catch(()=>({}));
+        setError(data.error || 'Account service unavailable. Please try again.');
         return;
       }
       const result = await response.json();
+      if(!shopping&&result.role==='admin'){location.replace('/admin');return;}
       await onSuccess(result);
     } catch {
       setError('Could not connect. Please try again.');
@@ -67,6 +68,7 @@ export default function AuthForm({ onSuccess, initialRegister = false, shopping 
         {register && <small>Use at least 8 characters.</small>}
       </div>
       {register && role==='vendor' && <VendorFields hidePhone/>}
+      {register&&<small style={{gridColumn:'1/-1'}}>{role==='vendor'?'Your application goes to the Super Admin. Sign in to check progress. You can list products after approval.':'Your customer account is ready to use immediately after signup.'}</small>}
       {error && <span role="alert">{error}</span>}
       <button type="submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create Account' : 'Login'}</button>
     </form>
