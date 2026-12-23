@@ -1,0 +1,21 @@
+.reviews{margin:18px 0 6px;border:1px solid #bbd9c3;border-radius:18px;padding:18px;background:linear-gradient(#f4fced,white 125px);font-size:14px;overflow-wrap:anywhere}
+.head,.by{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.head h2{font-size:18px;margin-bottom:4px}
+.reviews small,.head span,.stars span{color:#526a5a}
+.reviews b{color:#986000;letter-spacing:1px}
+.head button,.by button,.reviews>form>button{font-size:13px;padding:10px 13px;border-radius:10px;background:#096739;margin:0;font-weight:600}
+.reviews button:disabled{opacity:.5;cursor:default}
+.reviews>form{gap:12px;margin-top:14px}
+.reviews textarea,.reviews input[type=file]{display:block;width:100%;border-radius:10px;border:1px solid #bdd7c1;margin-top:5px;font:inherit;padding:10px;background:white}
+.reviews textarea{resize:vertical}
+.reviews>form label{min-width:0}
+.stars{display:flex;align-items:center;flex-wrap:wrap}
+.stars button{font-size:28px;background:transparent;color:#9fb6a3;padding:2px;margin:0}
+.stars button[data-lit=true],.stars button:hover{color:#bf7900}
+.stars span{margin-left:8px;font-size:12px}
+.entry{border-top:1px solid #deebdf;margin-top:14px;padding-top:14px}
+.entry p{white-space:pre-wrap;margin:5px 0 10px;line-height:1.55}
+.entry .thumb,.reviews form .thumb{width:88px;height:88px;object-fit:cover;border-radius:12px;border:1px solid #cfe3d1}
+.entry a{display:inline-block;cursor:zoom-in}
+.reviews .remove,.reviews [role=alert]{color:#96282b;background:none;padding:0}
+@media(max-width:480px){.reviews{padding:13px}.head button{padding:9px;font-size:12px}.head h2{font-size:16px}}

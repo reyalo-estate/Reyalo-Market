@@ -8,7 +8,7 @@
   { name: 'Cart & WhatsApp', items: [
     ['Can I shop without an account?', 'Yes. Select Add to Cart, then Continue as Guest. You can adjust quantities and send your cart to Reyalo Market on WhatsApp without signing in.'],
     ['Who receives my enquiry?', 'All product enquiries go to Reyalo Market at +91 7275331356. Our team checks the details with the vendor and replies to you.'],
-    ['Do I need an account to pay?', 'Yes. Sign in or create a customer account under Buy Now. Pay the vendor directly by UPI and submit your UTR. The vendor checks bank credit and the Super Admin gives final approval.'],
+    ['Do I need an account to pay?', 'Yes. Sign in or create a customer account under Buy Now. Pay Reyalo Market by UPI and submit the UTR. The Super Admin checks bank credit before dispatch.'],
     ['How do I send my cart on WhatsApp?', 'Open your cart, check the quantities and type any questions in the message box. Select Enquire on WhatsApp. Review the message and tap Send in WhatsApp.', '/checkout', 'Open cart'],
     ['Does sending an enquiry place an order?', 'No. The message starts a conversation with Reyalo Market. Confirm the available items, final price and delivery arrangements in the chat.'],
     ['What information goes into my WhatsApp message?', 'The draft includes product names, quantities, prices, subtotals, an estimated total and your question. Your saved address is not added automatically. You can edit the draft before sending.'],
@@ -27,7 +27,7 @@
   { name: 'Selling on Reyalo', items: [
     ['How do I become a vendor?', 'Choose Create Account and select Vendor. After registration, an admin reviews your vendor profile. Once approved, you can add your first product from the vendor dashboard.', '/dashboard?role=vendor', 'Start registration'],
     ['Why is my product still pending?', 'Vendor approval and product approval are separate. Each new listing goes to the admin for review before shoppers can see it. Check the Products tab for its current status.'],
-    ['How does vendor commission work?', 'Customers pay the vendor directly. The vendor owes Reyalo Market 5% of each verified sale. Both dashboards show the payment history and outstanding commission.'],
+    ['How does vendor commission work?', 'Reyalo Market retains 5% of each verified sale. The Super Admin transfers the balance to the vendor manually. Both dashboards show payout status.'],
     ['Can I edit my products and update stock?', 'Yes. Use Stock to change available units directly. Use Edit to change the name, image, description or price. These edits return the listing to admin review. A paused listing stays hidden until an admin resumes it.', '/vendor-preview', 'Preview the vendor dashboard']
   ]}
 ];

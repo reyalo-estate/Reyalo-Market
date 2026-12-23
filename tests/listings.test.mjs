@@ -111,7 +111,7 @@ test('Vendor review permissions, decline reason, stale decisions and deletion',a
   assert.equal(applicant.declineReason,'Check address');
   assert.equal(applicant.approved,false);
   await request(admin,auth.PATCH,{...decision,action:'approve'},409);
-  await request(applicant,auth.PUT,{name:'Test owner',storeName:'Test shop',phone:'9999999999',address:'Test road',city:'City',state:'State',pinCode:'123456',upiId:'shop@test'});
+  await request(applicant,auth.PUT,{name:'Test owner',storeName:'Test shop',phone:'9999999999',address:'Test road',city:'City',state:'State',pinCode:'123456'});
   assert.equal(applicant.declineReason,null);
   assert.equal(applicant.approved,false);
   await request(admin,auth.PATCH,{...decision,version:2,reason:'Check mobile'});

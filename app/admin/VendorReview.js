@@ -17,7 +17,7 @@ export default function VendorReview({vendor:v,demo,count}){
   const status=vendorStatus(v);
   const actions=status==='Approved'?[]:status==='Pending'?['Approve','Decline','Delete']:['Delete'];
   const address=[v.address,v.city,v.state,v.pinCode].filter(Boolean).join(', ');
-  const fields=[['Owner',v.name],['Store',v.storeName],['Email',v.email],['Mobile',v.phone],['Business address',address],['UPI ID',v.upiId],['Vendor ID',v._id],['Products',String(count)]];
+  const fields=[['Owner',v.name],['Store',v.storeName],['Email',v.email],['Mobile',v.phone],['Business address',address],['Vendor ID',v._id],['Products',String(count)]];
   if(v.declineReason)fields.push(['Decline reason',v.declineReason]);
   function choose(next){
     setAction(next);

@@ -2,6 +2,7 @@
 import {useDialog} from '../../components/ActionDialog';
 import {useState,useEffect} from 'react';
 import {whatsappUrl} from '../../lib/contact';
+import {adminUpi,payeeName} from '../../lib/upi';
 import UpiOptions from './UpiOptions';
 import AuthForm from '../dashboard/AuthForm';
 import s from '../../components/Payments.module.css';
@@ -72,28 +73,30 @@ export default function Buy({searchParams:q}){
         {!order?<><h2>Direct UPI payment</h2>
           {product.sample?<p>Preview item · WhatsApp enquiries only.</p>:!user?
             login?<AuthForm shopping initialRegister={login==='register'} onSuccess={()=>location.reload()}/>:
-            <><p>A customer account is required for paid orders. Payment goes directly to the vendor.</p>
+            <><p>A customer account is required for paid orders. Pay Reyalo Market by UPI.</p>
               <button onClick={()=>setLogin('login')}>Sign in to pay</button>
               <button onClick={()=>setLogin('register')}>Create account</button></>:
             user.role!=='customer'?<p>Sign in with a customer account to pay.</p>:
             <form onSubmit={e=>send(e,'reserve')}>
-              <p>Your UPI payment goes directly to the vendor. Both the vendor and Reyalo Market review the payment before dispatch.</p>
+              <p>Reyalo Market collects and verifies your payment before the seller dispatches your order.</p>
               <label>Mobile number<input name="phone" type="tel" required defaultValue={user.phone}/></label>
               <label>Delivery address with PIN code<textarea name="address" maxLength={400} required defaultValue={user.address}/></label>
               <button disabled={busy}>Reserve &amp; continue to UPI</button>
             </form>}</>:order.status==='Pending Payment'&&left>0?<>
 
           <small>RESERVED · {Math.floor(left/60)}:{String(left%60).padStart(2,'0')}</small>
-          <h2>Pay ₹{total} to {order.store}</h2>
+          {order.adminCollected&&order.upiId===adminUpi?<>
+          <h2>Pay ₹{total} to {payeeName}</h2>
           <strong>{order.upiId}</strong>
           <p>Pay once only. Return here with the UTR after payment.</p>
           <UpiOptions key={order._id} order={order}/>
+          </>:<p>This checkout has changed. If already paid, submit your UTR below and do not pay again. Otherwise cancel and start a new order.</p>}
           <h3>Already paid?</h3>
           <form onSubmit={e=>send(e,'submit')}>
             <label>UTR / UPI reference<input required name="utr" inputMode="numeric" pattern="[0-9]{12}" placeholder="12 digits" autoComplete="off"/></label>
             <label>Payer name<input name="payer" required maxLength={100}/></label>
             <label>Amount paid (₹)<input name="paid" required type="number" step=".01" min=".01" defaultValue={total}/></label>
-            <small>Never share your UPI PIN, OTP or bank password. The seller checks bank credit before admin approval.</small>
+            <small>Never share your UPI PIN, OTP or bank password. Payment is confirmed only after bank credit is checked.</small>
             <button disabled={busy}>Submit UTR &amp; open WhatsApp</button>
           </form>
           <button disabled={busy} onClick={async e=>{if(await ask({warning:true,title:'Cancel this order?',message:'Only cancel if you have not paid. This will release the reserved stock.',cancel:'Keep order',accept:'Cancel order'}))await send(e,'cancel')}}>Cancel unpaid order</button>

@@ -11,10 +11,10 @@ Reyalo Market is a multi-vendor marketplace for everyday products. Shoppers brow
 | Guest shopping | Anyone can explore products, save favourites and send a WhatsApp enquiry without an account. |
 | Vendor registration | The Super Admin reviews the application. Only approved vendors see **Add product**. |
 | Product review | The Super Admin checks each submission before publication and can edit, pause or delete listings. A vendor can edit or delete only their own products. |
-| Paid checkout | A customer signs in or creates an account, pays the vendor directly by UPI and submits the UTR. |
-| Payment verification | The vendor checks bank credit. The Super Admin then gives final approval before dispatch. |
-| Commission | Each verified sale earns the Super Admin 5%. On a ₹1,000 sale the vendor receives ₹1,000 and separately pays ₹50 to the Super Admin. |
-| Payment history | Vendors see their own submitted payments and commission balances. The Super Admin sees all vendors in **Payments** and records commission receipts. |
+| Paid checkout | A customer signs in or creates an account, pays Reyalo Market by UPI and submits the UTR. |
+| Payment verification | The Super Admin verifies the UTR and amount against bank credit before dispatch. |
+| Commission | Each verified sale earns the Super Admin 5%. On a ₹1,000 sale, the Super Admin retains ₹50 and transfers ₹950 to the vendor. |
+| Payment history | Vendors see their own submitted payments and pending payouts. The Super Admin sees all vendors in **Payments** and records payout references. |
 
 ## How shopping works
 
@@ -182,10 +182,10 @@ The application uses Next.js 14 with the App Router, React 18, CSS Modules and F
 
 ## Direct UPI checkout
 
-Vendor registration requires a store name, mobile, business address, city, state, postal PIN and business UPI ID. Customers see the store name and location. Existing vendors should complete their profile before enabling direct checkout.
+Vendor registration requires a store name, mobile, business address, city, state, postal PIN and email. Vendors do not enter a UPI ID.
 
-Buy Now offers a WhatsApp enquiry or a single-product UPI order. Samples only support enquiries. Signed-in customers reserve stock, pay the displayed vendor directly and submit the 12-digit UTR, payer name and amount. WhatsApp opens with a draft containing the order ID and last four UTR digits. The customer sends it manually.
+Buy Now offers a WhatsApp enquiry or a single-product UPI order. Samples only support enquiries. Signed-in customers reserve stock, pay the Super Admin using the QR or app link configured in `lib/upi.js` and submit the 12-digit UTR, payer name and amount. WhatsApp opens with a draft containing the order ID and last four UTR digits. The customer sends it manually.
 
-Only submitted UTRs appear in the payment list. Cancelled and expired reservations stay out of the dashboards. The vendor checks the actual bank credit, then an admin approves the payment before fulfilment. A submitted reference alone does not release an order for fulfilment. The admin dashboard tracks a 5% commission on verified sales. Vendors pay this separately. Admin records receipt with a reference. There is no automatic deduction or refund.
+Only submitted UTRs appear in the payment list. Cancelled and expired reservations stay out of the dashboards. The Super Admin verifies bank credit before approving fulfilment. Transfer the net amount to the vendor manually, then use **Record payout** to save the reference. This action does not move money. Earlier vendor-collected orders retain the original verification and commission process.
 
 Use a MongoDB replica set with transactions and unique indexes. UPI_RESERVE_MINUTES defaults to 30. Unsubmitted holds are released on the next catalog or payment request after expiry. Contact support for late payments. Test with the intended merchant UPI app before live use.

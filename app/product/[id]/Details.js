@@ -1,5 +1,6 @@
 ﻿'use client';
 import {enquiryLink} from '../../checkout/cart';
+import Reviews from './Reviews';
 import CartPrompt from '../../../components/CartPrompt';
 import {useRef,useState} from 'react';
 import {useShopping} from '../../../lib/useShopping';
@@ -41,6 +42,7 @@ export default function Details({product:p,related,seller}) {
         </button>)}
       </div>}
       {p.video&&<video controls playsInline preload="metadata" aria-label="Product video" src={p.video} style={{width:'100%',maxHeight:360,marginTop:12,borderRadius:16,background:'#10241a'}}/>}
+      <Reviews key={p._id} id={p._id}/>
       </div>
       <div className={s.info}>
         <a href={categoryLink}>{p.category} →</a>

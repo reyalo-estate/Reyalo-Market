@@ -41,7 +41,7 @@ test('Mobile signup without email and duplicate phone protection',async()=>{
   await send({identifier:'9000000002',password:'wrong'},401);
 });
 test('Vendor requires both contacts and remains pending after sign-in',async()=>{
-  const form={register:true,role:'vendor',name:'Seller',storeName:'Shop',upiId:'test@bank',address:'Test road',city:'Town',state:'State',pinCode:'123456'};
+  const form={register:true,role:'vendor',name:'Seller',storeName:'Shop',address:'Test road',city:'Town',state:'State',pinCode:'123456'};
   const email='store@example.invalid',phone='9000000003';
   await send({...form,email},400);
   await send({...form,phone},400);

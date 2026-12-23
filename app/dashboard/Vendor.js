@@ -78,7 +78,7 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
         <h2>Store profile</h2>
         <dl><dt>Owner</dt><dd>{user.name}</dd><dt>Email</dt><dd>{user.email}</dd><dt>Mobile</dt><dd>{user.phone||'Not added'}</dd>
           <dt>Business address</dt><dd>{[user.address,user.city,user.state,user.pinCode].filter(Boolean).join(', ')||'Not added'}</dd>
-          <dt>UPI ID</dt><dd>{user.upiId||'Not added'}</dd></dl>
+          </dl>
         <h3>Inventory</h3>
         <progress value={active} max={products.length||1}/>
         <p>{active} of {products.length} listings live</p>

@@ -1,7 +1,7 @@
 'use client';
 import {useState,useId} from 'react';
 import {QRCodeSVG} from 'qrcode.react';
-import {upiPayment,upiApps} from '../../lib/upi';
+import {payeeName,upiPayment,upiApps} from '../../lib/upi';
 import s from './UpiOptions.module.css';
 
 export default function UpiOptions({order}){
@@ -17,7 +17,7 @@ export default function UpiOptions({order}){
   return <section className={s.pay} aria-label="UPI payment options">
     <div className={s.row}>
       <div className={s.scan}>
-        <QRCodeSVG value={uri} title={'Scan to pay '+amount+' to '+order.store} size={208} level="M" marginSize={4}/>
+        <QRCodeSVG value={uri} title={'Scan to pay '+amount+' to '+payeeName} size={208} level="M" marginSize={4}/>
         <strong>Scan to pay {amount}</strong>
       </div>
       <div className={s.mobile}>
