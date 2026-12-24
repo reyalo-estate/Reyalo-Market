@@ -49,7 +49,7 @@ test('Reserved order, ownership, bank verification and admin commission',async()
   await run(buyer,cart);
   assert.equal(product.stock,1);
   assert.equal(order.adminCollected,true);
-  assert.equal(order.upiId,'8858446039@ybl');
+  assert.equal(order.upiId,'9129951356-2@ibl');
   assert.equal(order.payoutAmount,1898.1);
   assert.equal(order.commission,99.9);
   await run(buyer,{...receipt,utr:'123'},400);

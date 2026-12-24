@@ -48,6 +48,12 @@ export default function Footer() {
     </div>
     <div className={s.bottom}>
       <span>© {new Date().getFullYear()} <strong>Reyalo Market.</strong> All Rights Reserved.</span>
+      <a className={s.credit} href="https://dizibrandmedia.com/" target="_blank" rel="noopener noreferrer">
+        Created by <strong>Dizibrand Media</strong>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M3 13 13 3M4 3h9v9"/>
+        </svg>
+      </a>
       <div>{policies.map(({slug,title}) => <a key={slug} href={'/policies/'+slug}>{title}</a>)}</div>
       <BackToTop/>
     </div>
