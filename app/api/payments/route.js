@@ -8,7 +8,7 @@ const valid=id=>typeof id==='string'&&/^[a-f\d]{24}$/i.test(id);
 const clean=v=>typeof v==='string'?v.trim():'';
 const pending='Pending Payment', review='Pending Verification', confirmed='Awaiting Admin Approval';
 const customerFields='name items total status createdAt expiresAt store adminCollected upiId utr payer paid submittedAt reason';
-const fields=customerFields+' payoutAmount commission settlement settledAt';
+const fields=customerFields+' payoutAmount commission settlement settledAt payouts';
 const scope=u=>u.role==='admin'?{}:u.role==='vendor'?{'items.vendor':u._id}:{customer:u._id};
 export async function GET(req){
   const u=await me();
@@ -20,6 +20,19 @@ export async function GET(req){
   const filter=u.role!=='customer'?submitted:id?{_id:id}:{$or:[submitted,{status:pending,expiresAt:{$gt:new Date()}}]};
   const rows=await Order.find({...scope(u),direct:true,...filter})
     .select(u.role==='customer'?customerFields:fields).sort('-createdAt').lean();
+  if(u.role==='vendor'){
+    for(const row of rows){
+      if(!row.payouts?.length)continue;
+      const share=row.payouts.find(p=>String(p.vendor)===String(u._id));
+      if(!share)return fail('Payment unavailable.',403);
+      row.items=row.items.filter(i=>String(i.vendor)===String(u._id));
+      Object.assign(row,share);
+      delete row.payouts;
+      delete row.paid;
+      delete row.payer;
+      delete row.utr;
+    }
+  }
   return Response.json(rows);
 }
 
@@ -27,8 +40,13 @@ export async function POST(req){
   const u=await me();
   if(u?.role!=='customer')return fail('Sign in as a customer.',403);
   const b=await req.json().catch(()=>null);
-  const phone=clean(b?.phone),address=clean(b?.address),qty=b?.qty;
-  if(!valid(b?.product)||!Number.isSafeInteger(qty)||qty<1||!/^(\+91[ -]?)?\d{10}$/.test(phone)||!address||address.length>400)
+  const phone=clean(b?.phone),address=clean(b?.address);
+  const lines=b?.items===undefined?[b]:b.items;
+  if(!Array.isArray(lines)||!lines.length||lines.length>100||
+    lines.some(i=>!valid(i?.product)||!Number.isSafeInteger(i.qty)||i.qty<1)||
+    new Set(lines.map(i=>i.product.toLowerCase())).size!==lines.length)
+    return fail('Check cart items and quantities.');
+  if(!/^(\+91[ -]?)?\d{10}$/.test(phone)||!address||address.length>400)
     return fail('Check quantity, mobile number and delivery address.');
   await Order.init();
   await releaseExpired();
@@ -37,18 +55,37 @@ export async function POST(req){
     return await mongoose.connection.transaction(async session=>{
       const active=await Order.findOne({customer:u._id,direct:true,status:pending}).select(fields).session(session);
       if(active)return fail('Resume or cancel your open payment in My Account first.');
-      const p=await Product.findOne({_id:b.product,approved:true,paused:{$ne:true},deleted:{$ne:true},stock:{$gte:qty}}).session(session);
-      if(!p||p.price!==b.price)return fail('Stock or price changed. Refresh the product.');
-      const vendor=await User.findOne({_id:p.vendor,approved:true,role:'vendor'}).session(session);
-      if(!vendor)return fail('Seller unavailable.');
-      const paise=Math.round(p.price*100)*qty;
-      if(!Number.isSafeInteger(paise)||Math.round(p.price*100)/100!==p.price)return fail('Invalid price.');
-      await Product.updateOne({_id:p._id},{$inc:{stock:-qty,__v:1}},{session});
-      const fee=Math.round(paise/20);
-      const [order]=await Order.create([{direct:true,customer:u._id,name:u.name,phone,address,
-        store:vendor.storeName||vendor.name,adminCollected:true,upiId:adminUpi,
-        total:paise/100,commission:fee/100,payoutAmount:(paise-fee)/100,
-        items:[{product:p._id,vendor:p.vendor,name:p.name,price:p.price,qty}],
+      const items=[],stores=new Map();
+      let paise=0;
+      for(const {product,qty,price} of lines){
+        const p=await Product.findOne({_id:product,approved:true,paused:{$ne:true},deleted:{$ne:true},stock:{$gte:qty}}).session(session);
+        if(!p||p.price!==price)return fail('Stock or price changed. Refresh your cart.');
+        const key=String(p.vendor);
+        if(!stores.has(key)){
+          const vendor=await User.findOne({_id:p.vendor,approved:true,role:'vendor'}).session(session);
+          if(!vendor)return fail('Seller unavailable.');
+          stores.set(key,{vendor:p.vendor,store:vendor.storeName||vendor.name,subtotal:0});
+        }
+        const amount=Math.round(price*100)*qty;
+        paise+=amount;
+        if(!Number.isSafeInteger(paise)||paise>999999999999||price<=0||Math.round(price*100)/100!==price)return fail('Invalid order amount.');
+        stores.get(key).subtotal+=amount;
+        items.push({product:p._id,vendor:p.vendor,name:p.name,price,qty});
+      }
+      // Validate every line before reserving stock in this transaction.
+      for(const item of items){
+        await Product.updateOne({_id:item.product},{$inc:{stock:-item.qty,__v:1}},{session});
+      }
+      let fees=0;
+      const shares=Array.from(stores.values(),({vendor,store,subtotal})=>{
+        const fee=Math.round(subtotal/20);
+        fees+=fee;
+        return {vendor,store,total:subtotal/100,commission:fee/100,payoutAmount:(subtotal-fee)/100};
+      });
+      const [order]=await Order.create([{direct:true,customer:u._id,name:u.name,phone,address,items,
+        store:shares.map(p=>p.store).join(', '),adminCollected:true,upiId:adminUpi,
+        total:paise/100,commission:fees/100,payoutAmount:(paise-fees)/100,
+        payouts:shares.length>1?shares:[],
         status:pending,expiresAt:new Date(Date.now()+Math.min(1440,Math.max(1,minutes))*60000)}],{session});
       return Response.json({_id:order._id,items:order.items,store:order.store,adminCollected:order.adminCollected,upiId:order.upiId,total:order.total,status:order.status,expiresAt:order.expiresAt});
     });
@@ -83,12 +120,20 @@ export async function PATCH(req){
     if(o.adminCollected&&b.action==='reject'&&clean(b.reason)&&b.reason.length<=300)
       return release(query,'Rejected',b.reason.trim());
     if(b.action!=='approve'||!o.utr||o.total!==o.paid)return fail('Check the bank credit, UTR and amount.');
-    changes={status:'Verified',verifiedAt:now,verifiedBy:u._id,subs:[{vendor:o.items[0].vendor,status:'Processing'}]};
+    changes={status:'Verified',verifiedAt:now,verifiedBy:u._id,subs:[...new Set(o.items.map(i=>String(i.vendor)))].map(vendor=>({vendor,status:'Processing'}))};
   }else if(u.role==='admin'&&o.status==='Verified'&&!o.settledAt&&b.action===(o.adminCollected?'payout':'settle')){
     const settlement=clean(b.reference);
     if(!settlement||settlement.length>100)return fail('Enter a valid transfer reference.');
-    query.settledAt=null;
-    changes={settledAt:now,settledBy:u._id,settlement};
+    if(o.payouts?.length){
+      const index=o.payouts.findIndex(p=>String(p.vendor)===b.vendor);
+      if(index<0||o.payouts[index].settledAt)return fail('Select an outstanding vendor payout.');
+      const path='payouts.'+index+'.';
+      query[path+'settledAt']=null;
+      changes={[path+'settledAt']:now,[path+'settledBy']:u._id,[path+'settlement']:settlement};
+    }else{
+      query.settledAt=null;
+      changes={settledAt:now,settledBy:u._id,settlement};
+    }
   }else return fail('Action unavailable.',403);
   try{
     const updated=await Order.findOneAndUpdate(query,{$set:changes},{new:true}).select(u.role==='customer'?customerFields:fields);

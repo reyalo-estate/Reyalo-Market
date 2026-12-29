@@ -3,13 +3,14 @@ import {useDialog} from '../../components/ActionDialog';
 import {useState,useEffect} from 'react';
 import {whatsappUrl} from '../../lib/contact';
 import {adminUpi,payeeName} from '../../lib/upi';
+import {total as sum,payable,enquiryLink,money} from '../checkout/cart';
 import UpiOptions from './UpiOptions';
 import AuthForm from '../dashboard/AuthForm';
 import s from '../../components/Payments.module.css';
 
 export default function Buy({searchParams:q}){
   const ask=useDialog();
-  const [product,setProduct]=useState(null),[user,setUser]=useState(),[order,setOrder]=useState(null);
+  const [lines,setLines]=useState(null),[user,setUser]=useState(),[order,setOrder]=useState(null);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[login,setLogin]=useState(false);
   const [now,setNow]=useState(Date.now);
   const qty=Math.max(1,Math.floor(Number(q.qty)||1));
@@ -26,15 +27,23 @@ export default function Buy({searchParams:q}){
           setOrder(o);
         }else{
           const products=await fetch('/api/products').then(r=>r.json());
+          if(q.cart==='1'){
+            const catalog=new Map(products.map(p=>[p._id,p]));
+            const cart=JSON.parse(localStorage.cart||'[]');
+            const selected=payable(cart.filter(i=>catalog.has(i.id)).map(i=>({...catalog.get(i.id),id:i.id,qty:i.qty})));
+            if(!selected.length)throw Error();
+            setLines(selected);
+            return;
+          }
           const p=products.find(x=>x._id===q.product);
           if(!p)throw Error();
-          setProduct(p);
+          setLines([{...p,qty}]);
         }
       }catch{setError('Item unavailable. Open My Account for existing orders.');}
     }
     init();
     return ()=>clearInterval(timer);
-  },[q.product,q.order]);
+  },[q.product,q.order,q.cart,qty]);
   async function send(e,action){
     e.preventDefault();
     if(busy)return;
@@ -42,7 +51,7 @@ export default function Buy({searchParams:q}){
     try{
       const data=action==='cancel'?{}:Object.fromEntries(new FormData(e.currentTarget));
       const res=await fetch('/api/payments',{method:order?'PATCH':'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({...data,id:order?._id,action,product:product?._id,price:product?.price,qty})});
+        body:JSON.stringify({...data,id:order?._id,action,items:order?undefined:lines.map(i=>({product:i._id,price:i.price,qty:i.qty}))})});
       const result=await res.json();
       if(!res.ok)return setError(result.error);
       if(action==='cancel'){location.assign('/dashboard');return;}
@@ -52,26 +61,27 @@ export default function Buy({searchParams:q}){
     }catch{setError('Check My Account before retrying. Never pay twice.');}
     finally{setBusy(false);}
   }
-  const item=order?.items[0]||product,total=order?.total??product?.price*qty;
-  const message=o=>whatsappUrl+'?text='+encodeURIComponent(o?
-    'Please check my UPI payment for Reyalo order '+o._id+' · '+o.items[0].name+' × '+o.items[0].qty+' · ₹'+o.total+' · UTR ending '+o.utr.slice(-4):
-    'Hi Reyalo, I would like to enquire about '+product.name+' × '+qty+' · ₹'+total+' '+location.origin+'/product/'+product._id);
+  const items=order?.items||lines;
+  const total=order?.total??sum(items||[]);
+  const message=o=>o?whatsappUrl+'?text='+encodeURIComponent(
+    'Please check my UPI payment for Reyalo order '+o._id+' · '+o.items.map(i=>i.name+' × '+i.qty).join(', ')+' · '+money(o.total)+' · UTR ending '+o.utr.slice(-4)
+  ):enquiryLink(items,'');
   const left=order?Math.ceil((Date.parse(order.expiresAt)-now)/1000):0;
   return <div className={s.checkout}>
     <a href="/dashboard">My Account →</a>
     <h1>{order?'UPI payment':'Buy Now'}</h1>
-    {item?<div className={s.grid}>
+    {items?<div className={s.grid}>
       <section className={s.box}>
         <small>ORDER SUMMARY</small>
-        <h2>{item.name}</h2>
-        <p>{order?.items[0].qty||qty} × ₹{item.price}</p>
+        {items.map(i=><div key={i.product||i._id}><h2>{i.name}</h2>
+          <p>{i.qty} × {money(i.price)} = <strong>{money(i.qty*i.price)}</strong></p></div>)}
         <h2>Total ₹{total.toLocaleString('en-IN')}</h2>
         {order?<><strong>{order.store}</strong><p>Order #{order._id}</p><b>{order.status}</b></>:
           <><a className={s.link} href={message(null)}>WhatsApp enquiry ↗</a><p>No sign-in required. Reyalo Market checks availability and delivery with the vendor and replies to you.</p></>}
       </section>
       <section className={s.box}>
         {!order?<><h2>Direct UPI payment</h2>
-          {product.sample?<p>Preview item · WhatsApp enquiries only.</p>:!user?
+          {items.some(i=>i.sample)?<p>Preview item · WhatsApp enquiries only.</p>:!user?
             login?<AuthForm shopping initialRegister={login==='register'} onSuccess={()=>location.reload()}/>:
             <><p>A customer account is required for paid orders. Pay Reyalo Market by UPI.</p>
               <button onClick={()=>setLogin('login')}>Sign in to pay</button>
@@ -81,7 +91,7 @@ export default function Buy({searchParams:q}){
               <p>Reyalo Market collects and verifies your payment before the seller dispatches your order.</p>
               <label>Mobile number<input name="phone" type="tel" required defaultValue={user.phone}/></label>
               <label>Delivery address with PIN code<textarea name="address" maxLength={400} required defaultValue={user.address}/></label>
-              <button disabled={busy}>Reserve &amp; continue to UPI</button>
+              <button disabled={busy}>Show UPI QR · {money(total)}</button>
             </form>}</>:order.status==='Pending Payment'&&left>0?<>
 
           <small>RESERVED · {Math.floor(left/60)}:{String(left%60).padStart(2,'0')}</small>

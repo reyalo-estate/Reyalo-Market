@@ -1,7 +1,7 @@
 import { whatsappUrl } from '../../lib/contact.js';
 ﻿export const money = value => '₹' + value.toLocaleString('en-IN');
 export const pieces = items => items.reduce((n,item)=>n+item.qty,0);
-export const total = items => items.reduce((n,item)=>n+item.price*item.qty,0);
+export const total = items => items.reduce((n,item)=>n+Math.round(item.price*100)*item.qty,0)/100;
 
 export function enquiryLink(items, question) {
   const lines = items.map((item,index) =>
@@ -15,4 +15,8 @@ export function enquiryLink(items, question) {
     'Estimated total: '+money(total(items)), question.trim()
   ].join('\n').trim();
   return whatsappUrl+'?text='+encodeURIComponent(text);
+}
+
+export function payable(items){
+  return items.filter(i=>!i.sample&&/^[a-f\d]{24}$/i.test(i.id)&&i.stock>=i.qty&&i.qty>0);
 }

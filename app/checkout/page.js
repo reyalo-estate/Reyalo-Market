@@ -1,12 +1,19 @@
 ﻿'use client';
 import { contactNumber } from '../../lib/contact.js';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {useProductReturn,rememberProduct} from '../../lib/productReturn';
-import {money,pieces,total,enquiryLink} from './cart';
+import {money,pieces,total,payable,enquiryLink} from './cart';
 import s from './cart.module.css';
 
 export default function Cart() {
+  const [user,setUser]=useState();
+  const customer=user?.role==='customer';
+  const [single,setSingle]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState('');
+  const [catalogError,setCatalogError]=useState(false);
+  const form=useRef(null);
   const [cart,setCart]=useState(null);
   const [products,setProducts]=useState([]);
   const [question,setQuestion]=useState('');
@@ -14,12 +21,26 @@ export default function Cart() {
   useEffect(()=>{
     function sync(){setCart(JSON.parse(localStorage.cart || '[]'))}
     sync();
+    let active=true;
+    async function checkLogin(){
+      try{
+        const res=await fetch('/api/auth',{cache:'no-store'});
+        if(!res.ok)throw Error();
+        const data=await res.json();
+        if(active)setUser(data.user||null);
+      }catch{if(active)setUser(false);}
+    }
+    checkLogin();
+    window.addEventListener('focus',checkLogin);
     window.addEventListener('storage',sync);
     window.addEventListener('pageshow',sync);
     fetch('/api/products').then(r=>r.json()).then(data=>{
-      if(Array.isArray(data))setProducts(data);
-    }).catch(()=>{}).finally(()=>setLoaded(true));
+      if(!Array.isArray(data))throw Error();
+      setProducts(data);
+    }).catch(()=>setCatalogError(true)).finally(()=>setLoaded(true));
     return ()=>{
+      active=false;
+      window.removeEventListener('focus',checkLogin);
       window.removeEventListener('storage',sync);
       window.removeEventListener('pageshow',sync);
     };
@@ -36,6 +57,25 @@ export default function Cart() {
   if(!cart || !loaded)return <p className="list-loading">Loading cart…</p>;
   const catalog=new Map(products.map(p=>[p._id,p]));
   const items=cart.map(i=>({...i,...catalog.get(i.id),sample:i.id.startsWith('sample-')}));
+  const ready=payable(items.filter(i=>catalog.has(i.id)));
+  const selected=single?ready.filter(i=>i.id===single):ready;
+  async function reserve(e){
+    e.preventDefault();
+    if(busy||!selected.length)return;
+    const data=Object.fromEntries(new FormData(e.currentTarget));
+    setBusy(true);
+    setError('');
+    try{
+      const res=await fetch('/api/payments',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({...data,items:selected.map(({id,qty,price})=>({product:id,qty,price}))})});
+      const result=await res.json();
+      if(!res.ok||!result._id)throw Error(result.error||'Could not start payment.');
+      location.assign('/buy?order='+encodeURIComponent(result._id));
+    }catch(err){
+      setError(err.message||'Check My Account before trying again.');
+      setBusy(false);
+    }
+  }
   return <div className={s.cart}>
     <div className={s.heading}><h1>My cart <span>{pieces(items)}</span></h1><a href="/#products">← Continue shopping</a></div>
     {!items.length?<div className={s.empty}><img src="/trolley.png" width="100" alt=""/><h2>Your cart is empty</h2><a href="/#products">Explore products →</a></div>:
@@ -63,6 +103,13 @@ export default function Cart() {
               </div>
               <button onClick={()=>save(cart.filter(x=>x.id!==i.id))}>Remove</button>
             </div>
+            {customer&&<div className={s.actions}>
+              <a href={enquiryLink([i],question)} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+              {ready.includes(i)?<button type="button" className={s.buy} disabled={busy} onClick={()=>{
+                setSingle(i.id);setError('');
+                form.current?.scrollIntoView({behavior:'smooth',block:'center'});
+              }}>Buy now · UPI QR</button>:<small>Enquiry only</small>}
+            </div>}
           </article>
         })}
       </section>
@@ -83,6 +130,21 @@ export default function Cart() {
           </svg>Enquire on WhatsApp
         </a>
         <small>Tap Send in WhatsApp to reach Reyalo Market at {contactNumber}. Our team checks with the vendor and replies to you.</small>
+        {catalogError&&<p role="alert">Stock could not be loaded. <a href="/checkout">Retry</a></p>}
+        {user===undefined?<p>Checking sign-in…</p>:user===false?<p role="alert">Could not check sign-in. <a href="/checkout">Retry</a></p>:
+          !customer?<p><a href="/dashboard">{user?'Switch to a customer account':'Sign in as a customer'}</a> to buy with UPI.</p>:
+          <form key={user._id} ref={form} className={s.delivery} onSubmit={reserve}>
+            <h2>Delivery details</h2>
+            {ready.length!==items.length&&<p>Samples and unavailable items are enquiry only. They are excluded from payment.</p>}
+            {single&&<button type="button" className={s.reset} disabled={busy} onClick={()=>{setSingle('');setError('')}}>Buy all available items instead</button>}
+            {selected.map(i=><p key={i.id}>{i.name} × {i.qty} · <b>{money(total([i]))}</b></p>)}
+            <label>Mobile number<input name="phone" type="tel" autoComplete="tel" required defaultValue={user.phone||''}/></label>
+            <label>Delivery address with PIN code<textarea rows="3" name="address" required maxLength={400} autoComplete="street-address" placeholder="House number, street, city, state and PIN code" defaultValue={user.address||''}/></label>
+            <button type="submit" disabled={busy||!selected.length} className={s.buy}>
+              {busy?'Reserving items…':selected.length?(selected.length>1?'Buy all':'Buy now')+' · '+money(total(selected))+' · Show UPI QR':'No items available for UPI'}
+            </button>
+            {error&&<p role="alert">{error} <a href="/dashboard">My Account</a></p>}
+          </form>}
       </aside>
     </div>}
   </div>;

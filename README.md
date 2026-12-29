@@ -184,7 +184,7 @@ The application uses Next.js 14 with the App Router, React 18, CSS Modules and F
 
 Vendor registration requires a store name, mobile, business address, city, state, postal PIN and email. Vendors do not enter a UPI ID.
 
-Buy Now offers a WhatsApp enquiry or a single-product UPI order. Samples only support enquiries. Signed-in customers reserve stock, pay the Super Admin using the QR or app link configured in `lib/upi.js` and submit the 12-digit UTR, payer name and amount. WhatsApp opens with a draft containing the order ID and last four UTR digits. The customer sends it manually.
+Buy Now offers a WhatsApp enquiry or a UPI order. Signed-in customers can pay for one cart item or all available products with one QR. Each vendor has a separate shipment and payout. Samples only support enquiries. Signed-in customers reserve stock, pay the Super Admin using the QR or app link configured in `lib/upi.js` and submit the 12-digit UTR, payer name and amount. WhatsApp opens with a draft containing the order ID and last four UTR digits. The customer sends it manually.
 
 Only submitted UTRs appear in the payment list. Cancelled and expired reservations stay out of the dashboards. The Super Admin verifies bank credit before approving fulfilment. Transfer the net amount to the vendor manually, then use **Record payout** to save the reference. This action does not move money. Earlier vendor-collected orders retain the original verification and commission process.
 

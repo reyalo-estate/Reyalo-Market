@@ -51,3 +51,19 @@ main:has(> .cart) {background:#f6faf6}
  .controls div {gap:6px}
  .summary {padding:18px}
 }
+
+.actions {grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px;flex-wrap:wrap}
+.actions a,.cart .buy {display:flex;align-items:center;justify-content:center;border:1px solid #a3d2ae;padding:10px 14px;border-radius:10px}
+.cart .buy {background:#075b35;color:white;border-color:#075b35}
+.cart .buy:hover {background:#06492b;text-decoration:none}
+.summary .buy {margin-bottom:12px;font-size:15px;padding:14px 6px}
+.summary:has(.buy) .whatsapp {background:#edf9ef;color:#086337;border:1px solid #a3d2ae}
+@media(max-width:570px){.actions a {flex:auto;padding:10px 6px}}
+
+.delivery {margin-top:18px;padding-top:18px;border-top:1px solid #cee2d1;scroll-margin-block:100px}
+.delivery input {display:block;width:100%;margin-top:8px}
+.delivery p {margin:8px 0}
+.cart button.buy {margin:0;font:inherit;font-weight:650}
+.delivery button.buy {width:100%}
+.cart button.buy:disabled {opacity:.6;cursor:default}
+.delivery .reset {background:none;color:#096833;padding:6px 0;margin:0;text-decoration:underline}
