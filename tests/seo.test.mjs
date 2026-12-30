@@ -36,3 +36,15 @@ test('Feed escapes XML and excludes samples and inactive listings',()=>{
   assert.match(xml,/100.50 INR/);
   assert.match(xml,/Tea &lt; Mint &amp; Herbs/);
 });
+
+test('Legacy deployment URL resolves to the public sitemap domain',async()=>{
+  const before=process.env.NEXT_PUBLIC_SITE_URL;
+  try{
+    process.env.NEXT_PUBLIC_SITE_URL='https://reyalo-market.vercel.app';
+    const seo=await import('../lib/seo.js?legacy');
+    assert.equal(seo.absolute('/sitemap.xml'),'https://www.reyalomarket.in/sitemap.xml');
+  }finally{
+    if(before===undefined)delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL=before;
+  }
+});

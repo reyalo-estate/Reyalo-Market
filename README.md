@@ -192,7 +192,7 @@ Use a MongoDB replica set with transactions and unique indexes. UPI_RESERVE_MINU
 
 ## Search and product discovery
 
-Set NEXT_PUBLIC_SITE_URL to the final HTTPS origin before building. The fallback is https://reyalo-market.vercel.app. Keep the production value consistent across builds. The SEO tab at /admin?section=seo is available to signed-in admins. Blank title and description fields use automatic text. Fixed titles must be updated manually when prices change.
+Set NEXT_PUBLIC_SITE_URL to the final HTTPS origin before building. The fallback is https://www.reyalomarket.in. Keep the production value consistent across builds. The SEO tab at /admin?section=seo is available to signed-in admins. Blank title and description fields use automatic text. Fixed titles must be updated manually when prices change.
 
 1. In Search Console, choose the matching URL-prefix property. For HTML tag verification, paste only the content token into SEO → Homepage → Google verification token. Alternatively set GOOGLE_SITE_VERIFICATION on the server. DNS verification is independent.
 2. Deploy, check /robots.txt and submit /sitemap.xml. Only active real listings and collections with real products appear alongside public informational pages. Search results, samples, private pages and empty collections request no indexing.
