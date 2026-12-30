@@ -1,4 +1,5 @@
 'use client';
+import {verifiedPurchase} from '../lib/analytics';
 import {useDialog} from './ActionDialog';
 import {useEffect,useState} from 'react';
 import s from './Payments.module.css';
@@ -13,7 +14,9 @@ export default function Payments({role}){
       try{
         const r=await fetch('/api/payments',{cache:'no-store'});
         if(!r.ok)throw Error();
-        setRows(await r.json());
+        const data=await r.json();
+        if(customer)data.forEach(verifiedPurchase);
+        setRows(data);
       }catch{setError('Could not load payments. Refresh to retry.');}
     }
     load();

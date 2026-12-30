@@ -1,4 +1,5 @@
 ﻿'use client';
+import SeoManager from './SeoManager';
 import VendorReview,{vendorStatus} from './VendorReview';
 import {useDialog,logoutDialog} from '../../components/ActionDialog';
 import Payments from '../../components/Payments';
@@ -11,7 +12,7 @@ import s from './admin.module.css';
 
 const money=n=>'₹'+n.toLocaleString('en-IN');
 const date=value=>new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
-const sections=['Dashboard','Reviews','Orders','Payments','Products','Categories','Vendors','Customers','Reports'];
+const sections=['Dashboard','Reviews','Orders','Payments','Products','Categories','Vendors','Customers','Reports','SEO'];
 const colors=['#108354','#edae38','#68beb0','#df7469'];
 const day=86400000;
 
@@ -118,7 +119,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
   return <div className={s.shell}>
     <aside className={s.side}>
       <a href="/" className={s.logo}><img src="/trolley.png" alt=""/>Reyalo <b>Market</b></a>
-      <nav>{sections.filter(p=>!demo||p!=='Payments').map(p=><button key={p} aria-current={!searching&&page===p?'page':undefined} onClick={()=>go(p)}><Icon name={p==='Reviews'?'Bell':p}/>{p}{p==='Reviews'&&<em>{waiting}</em>}</button>)}</nav>
+      <nav>{sections.filter(p=>!demo||!['Payments','SEO'].includes(p)).map(p=><button key={p} aria-current={!searching&&page===p?'page':undefined} onClick={()=>go(p)}><Icon name={p==='SEO'?'Search':p==='Reviews'?'Bell':p}/>{p}{p==='Reviews'&&<em>{waiting}</em>}</button>)}</nav>
       <div className={s.promo}><img src="/trolley.png" width="76" alt=""/><h2>Reyalo Market</h2><p>Explore the storefront from a shopper’s perspective.</p><a href="/">Visit store →</a></div>
     </aside>
     <div className={s.workspace}>
@@ -134,6 +135,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
           {(home||report||page==='Orders')&&!searching&&<div className={s.row}><select aria-label="Order period" value={days} onChange={e=>setDays(+e.target.value)}>{[7,30,90,365].map(d=><option value={d} key={d}>Last {d} days</option>)}</select>
           <button className={s.primary} onClick={exportReport}><Icon name="Export"/>Export report</button></div>}
         </div>
+        {!demo&&!searching&&page==='SEO'&&<SeoManager products={products}/>}
         {(home||report)&&<>
           <div className={s.metrics}>{metrics.map(([icon,label,value,hint])=><section key={icon} className={s.panel}><i><Icon name={icon}/></i><div>{label}<strong>{value}</strong><small>{hint}</small></div></section>)}</div>
           <div className={s.charts}><Graph orders={recent} days={days} now={now}/><Status orders={recent}/>

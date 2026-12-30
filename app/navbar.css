@@ -147,7 +147,7 @@ html {scroll-padding-top:170px}
 .search-results a,.search-results [role=status]{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;font-size:14px}
 .search-results a:hover,.search-results a[aria-selected=true]{background:#effbe9;color:#075927}
 .search-results img,.search-results i{width:42px;height:42px;border-radius:9px;object-fit:contain;flex:none}
-.search-results i{background:url('/catalog.png') no-repeat;background-size:400%}
+.search-results i{background:url('/catalog.webp') no-repeat;background-size:400%}
 .search-results span{flex:1;overflow-wrap:anywhere}
 .search-results small{display:block;color:#5d7467;font-size:12px;font-weight:400}
 .search-results b{color:#086134}

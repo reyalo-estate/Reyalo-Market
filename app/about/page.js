@@ -1,13 +1,14 @@
+import {meta,categoryPath} from '../../lib/seo';
 ﻿import Image from 'next/image';
 import seller from '../../public/about-seller.png';
 import collection from '../../public/market-hero.png';
 import { categories } from '../../lib/categories';
 import s from './about.module.css';
 
-export const metadata = {
+export const metadata = meta('/about',{
   title: 'About Reyalo Market | Our marketplace',
   description: 'Meet Reyalo Market, explore eight shopping categories and learn how to enquire on WhatsApp or start selling.'
-};
+});
 
 const steps = [
   ['Explore a product', 'Open a listing to see a larger photo, price, description and available stock. Tap the heart to save a favourite in this browser.'],
@@ -33,7 +34,7 @@ export default function About() {
     <section className={s.categories}>
       <h2>Explore our categories</h2>
       <div>{categories.map((category,i)=>
-        <a key={category} href={'/?category='+encodeURIComponent(category)}>
+        <a key={category} href={categoryPath(category)}>
           <span aria-hidden="true" style={{backgroundPosition:(i%3)*50+'% '+Math.floor(i/3)*50+'%'}}/>
           {category}
         </a>

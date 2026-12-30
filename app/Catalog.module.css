@@ -3,7 +3,7 @@
 .card:hover {box-shadow:0 10px 24px #133a1b19}
 .media {position:relative;background:#fbf7f0;display:grid;place-items:center;padding:12% 8% 4%}
 .photo,.media img {width:100%;height:auto;aspect-ratio:1;object-fit:contain}
-.photo {background:url('/catalog.png') no-repeat;background-size:400% 400%;mask-image:linear-gradient(transparent,#000 3% 97%,transparent),linear-gradient(90deg,transparent,#000 3% 97%,transparent);mask-composite:intersect}
+.photo {background:url('/catalog.webp') no-repeat;background-size:400% 400%;mask-image:linear-gradient(transparent,#000 3% 97%,transparent),linear-gradient(90deg,transparent,#000 3% 97%,transparent);mask-composite:intersect}
 .media span,.media button {position:absolute;top:10px}
 .media span {left:10px;background:#075b26;color:white;border-radius:7px;font-size:12px;font-weight:700;padding:5px 8px}
 .media button {right:10px;margin:0;padding:8px;border-radius:50%;display:grid;background:white;color:#08632c;box-shadow:0 1px 6px #112d2020}
@@ -75,7 +75,7 @@
   transform:translate(50%,-3%);
   width:min(38%,calc(var(--height) * 1.17));
   aspect-ratio:1;
-  background:url('/category-banners.png') no-repeat;
+  background:url('/category-banners.webp') no-repeat;
   background-size:300% 300%;
   mask-image:linear-gradient(90deg,transparent 1%,black 5% 95%,transparent 99%),linear-gradient(transparent 1%,black 8% 92%,transparent 99%);
   mask-composite:intersect;

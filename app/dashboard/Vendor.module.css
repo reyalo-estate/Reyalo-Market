@@ -44,7 +44,7 @@ main:has(> .wrap) {background:#f4f9f5}
 .panel article {background:white;margin:12px 0 0}
 .product {grid-template-columns:92px minmax(0,1fr) auto;align-items:center}
 .product img,.photo {width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px}
-.photo {background:url('/catalog.png') no-repeat;background-size:400%}
+.photo {background:url('/catalog.webp') no-repeat;background-size:400%}
 .product h3 {margin:3px 0}
 .product a:hover {text-decoration:underline}
 .right {display:grid;gap:8px;justify-items:end;font-size:13px}

@@ -1,4 +1,6 @@
 ﻿'use client';
+import {track} from '../../lib/analytics';
+import {productPath} from '../../lib/seo';
 import { contactNumber } from '../../lib/contact.js';
 
 import { useEffect, useState, useRef } from 'react';
@@ -70,6 +72,7 @@ export default function Cart() {
         body:JSON.stringify({...data,items:selected.map(({id,qty,price})=>({product:id,qty,price}))})});
       const result=await res.json();
       if(!res.ok||!result._id)throw Error(result.error||'Could not start payment.');
+      track('begin_checkout',selected);
       location.assign('/buy?order='+encodeURIComponent(result._id));
     }catch(err){
       setError(err.message||'Check My Account before trying again.');
@@ -82,7 +85,7 @@ export default function Cart() {
     <div className={s.layout}>
       <section>
         {items.map(i=>{
-          const href=catalog.has(i.id)?'/product/'+i.id:undefined;
+          const href=catalog.has(i.id)?productPath(i):undefined;
           return <article key={i.id} className={s.item}>
             <a onClick={rememberProduct} href={href} aria-label={'View '+i.name} className={s.photo}>
               {i.sample&&!i.image&&i.tile!=null?<div style={{backgroundPosition:(i.tile%4)*100/3+'% '+Math.floor(i.tile/4)*100/3+'%'}}/>:<img src={i.image||'/trolley.png'} alt=""/>}

@@ -30,10 +30,10 @@ function Editor({mine,busy,save}){
   </form>;
 }
 
-export default function Reviews({id}){
+export default function Reviews({id,initial}){
   const url='/api/reviews/'+id;
   const ask=useDialog();
-  const [data,setData]=useState(null);
+  const [data,setData]=useState(initial);
   const [open,setOpen]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');

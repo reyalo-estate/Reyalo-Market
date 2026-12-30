@@ -189,3 +189,15 @@ Buy Now offers a WhatsApp enquiry or a UPI order. Signed-in customers can pay fo
 Only submitted UTRs appear in the payment list. Cancelled and expired reservations stay out of the dashboards. The Super Admin verifies bank credit before approving fulfilment. Transfer the net amount to the vendor manually, then use **Record payout** to save the reference. This action does not move money. Earlier vendor-collected orders retain the original verification and commission process.
 
 Use a MongoDB replica set with transactions and unique indexes. UPI_RESERVE_MINUTES defaults to 30. Unsubmitted holds are released on the next catalog or payment request after expiry. Contact support for late payments. Test with the intended merchant UPI app before live use.
+
+## Search and product discovery
+
+Set NEXT_PUBLIC_SITE_URL to the final HTTPS origin before building. The fallback is https://reyalo-market.vercel.app. Keep the production value consistent across builds. The SEO tab at /admin?section=seo is available to signed-in admins. Blank title and description fields use automatic text. Fixed titles must be updated manually when prices change.
+
+1. In Search Console, choose the matching URL-prefix property. For HTML tag verification, paste only the content token into SEO → Homepage → Google verification token. Alternatively set GOOGLE_SITE_VERIFICATION on the server. DNS verification is independent.
+2. Deploy, check /robots.txt and submit /sitemap.xml. Only active real listings and collections with real products appear alongside public informational pages. Search results, samples, private pages and empty collections request no indexing.
+3. Check a live product in Google Rich Results Test. Older product IDs and category query links redirect to the named URLs. Keep those redirects when sharing older links.
+4. For Merchant Center, use /merchant.xml as a scheduled product feed after verifying the domain. Check identifiers, brand, shipping, returns, country and category requirements in the account before opting into listings. The feed does not invent identifiers.
+5. Optional GA4 is disabled until NEXT_PUBLIC_GA_ID is set at build time and a visitor opts in on /policies/cookie-policy. Turn off automatic form and site-search measurement in the property to avoid extra data collection. Purchase events require a submitted order followed by a verified status viewed in the same browser on the customer dashboard or order page. Offline approvals without a return visit will not be counted. Use the admin payments ledger for reconciliation.
+
+Run node scripts/web-assets.mjs after replacing the catalog, category or authentication background PNGs. Run node --experimental-test-module-mocks --test tests/*.test.mjs for the automated checks.

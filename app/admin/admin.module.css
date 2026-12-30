@@ -57,7 +57,7 @@
 .seller {padding:8px 0;border-bottom:1px solid #edf2eb;font-weight:600}
 .seller small {display:block;font-weight:400}
 .seller img,.seller i {height:41px;width:41px;border-radius:9px;object-fit:contain;flex:none}
-.seller i {background:url('/catalog.png') no-repeat;background-size:400%}
+.seller i {background:url('/catalog.webp') no-repeat;background-size:400%}
 .gate {display:grid;place-items:center;padding:20px}
 .gate section {text-align:center;padding:38px;background:white;border:1px solid #dcebdc;border-radius:20px;max-width:430px}
 .gate a {display:block;padding:12px}
@@ -92,7 +92,7 @@
 }
 .product {display:flex;align-items:center;gap:12px;font-weight:600}
 .product i,.product img {width:46px;height:46px;border-radius:10px;object-fit:contain}
-.product i {background:url('/catalog.png') no-repeat;background-size:400%}
+.product i {background:url('/catalog.webp') no-repeat;background-size:400%}
 .panel a:hover .product {color:#087441;text-decoration:underline}
 
 .panel button.vendorName{background:transparent;color:#085c35;text-align:left;font-weight:650;padding:0;margin:0}

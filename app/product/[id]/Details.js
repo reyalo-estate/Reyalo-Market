@@ -1,8 +1,10 @@
 ﻿'use client';
+import {categoryPath,productPath} from '../../../lib/seo';
 import {enquiryLink} from '../../checkout/cart';
 import Reviews from './Reviews';
 import CartPrompt from '../../../components/CartPrompt';
-import {useRef,useState} from 'react';
+import {track} from '../../../lib/analytics';
+import {useRef,useState,useEffect} from 'react';
 import {useShopping} from '../../../lib/useShopping';
 import s from './details.module.css';
 
@@ -14,8 +16,9 @@ function Photo({item}) {
 }
 
 const money=n=>'₹'+n.toLocaleString('en-IN');
-export default function Details({product:p,related,seller}) {
+export default function Details({product:p,related,seller,reviews}) {
   const dialog=useRef(null);
+  useEffect(()=>{if(!p.sample)track('view_item',[p])},[p]);
   const photos=[p.image,p.image2,p.image3,p.image4].filter(Boolean);
   const [selected,setSelected]=useState('');
   const active=photos.includes(selected)?selected:photos[0];
@@ -25,7 +28,7 @@ export default function Details({product:p,related,seller}) {
   const saved=wishlist.includes(p._id);
   const inStock=p.sample||p.stock>0;
   const sale=p.originalPrice>p.price;
-  const categoryLink='/?category='+encodeURIComponent(p.category);
+  const categoryLink=categoryPath(p.category);
   return <div className={s.wrap}>
     <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href={categoryLink}>{p.category}</a> / <span>{p.name}</span></nav>
     <section className={s.product}>
@@ -42,7 +45,7 @@ export default function Details({product:p,related,seller}) {
         </button>)}
       </div>}
       {p.video&&<video controls playsInline preload="metadata" aria-label="Product video" src={p.video} style={{width:'100%',maxHeight:360,marginTop:12,borderRadius:16,background:'#10241a'}}/>}
-      <Reviews key={p._id} id={p._id}/>
+      <Reviews initial={reviews} key={p._id} id={p._id}/>
       </div>
       <div className={s.info}>
         <a href={categoryLink}>{p.category} →</a>
@@ -76,7 +79,7 @@ export default function Details({product:p,related,seller}) {
     </section>
     {promptProps && <CartPrompt {...promptProps}/> }
     {!!related.length&&<section className={s.related}><h2>More in {p.category}</h2>
-      <div>{related.map(item=><a href={'/product/'+item._id} key={item._id}>
+      <div>{related.map(item=><a href={productPath(item)} key={item._id}>
         <Photo item={item}/><span>{item.name}<strong>{money(item.price)}</strong></span>
       </a>)}</div>
     </section>}

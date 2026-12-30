@@ -85,10 +85,10 @@ main:has(> .card)::before {
   inset:-8px;
   z-index:-1;
   filter:blur(3px);
-  background:url('/register-bg.png') center bottom / cover no-repeat;
+  background:url('/register-bg.webp') center bottom / cover no-repeat;
 }
 main:has(> .card[data-register="false"])::before {
-  background-image:url('/login-bg.png');
+  background-image:url('/login-bg.webp');
 }
 .card[data-register="false"] {
   margin:12px auto;

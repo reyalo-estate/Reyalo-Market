@@ -13,7 +13,7 @@ div.controls button:enabled:hover {filter:brightness(.92)}
 .modal h2 {font-size:21px}
 .modal p {white-space:pre-line}
 .modal img,.tile {width:140px;height:140px;border-radius:14px;object-fit:contain;justify-self:center}
-.tile {background:url('/catalog.png') no-repeat;background-size:400%}
+.tile {background:url('/catalog.webp') no-repeat;background-size:400%}
 .modal label {font-size:14px;font-weight:650}
 .modal input,.modal select,.modal textarea {min-width:0;font-weight:400}
 .modal [role=alert] {color:#ac3020}

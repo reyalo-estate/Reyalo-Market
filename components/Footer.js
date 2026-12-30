@@ -5,7 +5,7 @@ import s from './Footer.module.css';
 
 const groups = [
   ['Shop','M3 8h18l1 14H2L3 8M8 10V6a4 4 0 0 1 8 0v4',[
-    ['All Categories','/#products'],['Deals & Offers','/?view=deals'],['New Arrivals','/#products'],['Wishlist','/?view=wishlist']]],
+    ['All Categories','/#products'],['Deals & Offers','/deals'],['New Arrivals','/#products'],['Wishlist','/?view=wishlist']]],
   ['Help','M3 15v-3a9 9 0 0 1 18 0v4q0 6-9 6M3 12h4v6H3zM21 12h-4v6h4',[
     ['My Account','/dashboard'],['Track Orders','/dashboard'],['View Cart','/checkout'],['WhatsApp Enquiry','/checkout']]],
   ['For Partners','M15 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 22v-3a7 6 0 0 1 14 0v3M18 4q6 3 0 7m1 3q4 1 4 6',[

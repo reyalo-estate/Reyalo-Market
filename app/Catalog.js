@@ -1,4 +1,6 @@
 ﻿'use client';
+import Image from 'next/image';
+import {productPath} from '../lib/seo';
 import { useProductReturn, rememberProduct } from '../lib/productReturn';
 import CartPrompt from '../components/CartPrompt';
 import { useState } from 'react';
@@ -80,6 +82,7 @@ export default function Catalog({ q, view, category, all, initialFilter }) {
         <div className={styles.media}>
           {p.sample && !p.image ? <div className={styles.photo} role="img" aria-label={p.name}
             style={{backgroundPosition: (p.tile % 4 * 100 / 3) + '% ' + (Math.floor(p.tile / 4) * 100 / 3) + '%'}}/> :
+            p.image?.startsWith('/api/media/')?<Image src={p.image} width={400} height={400} sizes="(max-width: 740px) 45vw, (max-width: 1460px) 22vw, 340px" alt={p.name}/>:
             <img src={p.image || '/trolley.png'} alt={p.name} loading="lazy" />}
           {discount > 0 && <span>{discount}% OFF</span>}
           <button aria-label={(saved ? 'Remove from wishlist: ' : 'Save to wishlist: ') + p.name}
@@ -91,7 +94,7 @@ export default function Catalog({ q, view, category, all, initialFilter }) {
         </div>
         <div className={styles.info}>
           <small>{p.category}{p.sample && ' · Sample'}</small>
-          <h3><a onClick={rememberProduct} href={'/product/' + p._id}>{p.name}</a></h3>
+          <h3><a onClick={rememberProduct} href={productPath(p)}>{p.name}</a></h3>
           <p>{p.description}</p>
           <div><strong>₹{p.price}</strong>{discount > 0 && <del>₹{p.originalPrice}</del>}</div>
           <section className={styles.buy}>

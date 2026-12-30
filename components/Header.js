@@ -1,4 +1,5 @@
 ﻿'use client';
+import {categoryPath} from '../lib/seo';
 import { useEffect, useState } from 'react';
 
 import { usePathname } from 'next/navigation';
@@ -19,7 +20,7 @@ export default function Header({ wishlist = false }) {
   const [account, setAccount] = useState('');
   const pathname = usePathname();
   const isAuthPage = pathname === '/dashboard' && !account;
-  const showCategories = pathname === '/' && !wishlist;
+  const showCategories = (pathname === '/' || pathname.startsWith('/category/') || pathname==='/deals') && !wishlist;
   const categories=useCategories(showCategories);
   useEffect(() => {
     const controller = new AbortController();
@@ -95,8 +96,8 @@ export default function Header({ wishlist = false }) {
     </div>
     {showCategories && <nav aria-label="Product categories">
       <a href="/" className="all"><Icon name="menu" />All Categories</a>
-      {categories.map(c => <a key={c} aria-current={active === c ? 'page' : undefined} href={'/?category=' + encodeURIComponent(c)}>{c}</a>)}
-      <a className="deals" aria-current={active === 'Deals' ? 'page' : undefined} href="/?view=deals">Deals</a>
+      {categories.map(c => <a key={c} aria-current={active === c || pathname===categoryPath(c) ? 'page' : undefined} href={categoryPath(c)}>{c}</a>)}
+      <a className="deals" aria-current={active === 'Deals' || pathname==='/deals' ? 'page' : undefined} href="/deals">Deals</a>
     </nav>}
     </div>
   </header>;

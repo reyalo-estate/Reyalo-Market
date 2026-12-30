@@ -5,7 +5,7 @@
 .image,.photo,.wrap img {width:100%;aspect-ratio:1;object-fit:contain;display:block}
 .image {position:relative;cursor:zoom-in;background:#fbf7ef;padding:8%;border-radius:24px;border:1px solid #eae9df;margin:0}
 .image span {position:absolute;bottom:12px;right:14px;background:white;color:#14572f;padding:7px 13px;border-radius:24px;font-size:14px}
-.photo {background:url('/catalog.png') no-repeat;background-size:400% 400%;border-radius:6%}
+.photo {background:url('/catalog.webp') no-repeat;background-size:400% 400%;border-radius:6%}
 .wrap dialog {width:min(90vw,80vh);border:0;border-radius:20px;background:#fbf7ef;cursor:zoom-out}
 .wrap dialog::backdrop {background:#0a251ebd}
 .wrap dialog button {position:absolute;top:5px;right:5px;font-size:22px}

@@ -1,0 +1,6 @@
+.wrap{max-width:850px;margin:16px auto;padding:22px;overflow-wrap:anywhere}
+.wrap label{display:grid;gap:6px;margin:16px 0;font-size:14px;font-weight:600}
+.wrap :is(input,textarea,select){width:100%;min-width:0;padding:11px;border:1px solid #c7dacf;border-radius:9px;background:white;color:#143b29;font:inherit;font-weight:400}
+.wrap a{color:#076b39}
+.preview{padding:16px;margin:16px 0;border:1px solid #d7e8db;border-radius:12px;background:#f6fbf7}
+.preview h3,.preview p{margin:6px 0}

@@ -1,3 +1,5 @@
+import {AnalyticsChoice} from '../../../components/Analytics';
+import {meta} from '../../../lib/seo';
 import { whatsappUrl } from '../../../lib/contact.js';
 ﻿import {notFound} from 'next/navigation';
 import {policies} from '../../../lib/policies';
@@ -11,7 +13,7 @@ function findPolicy(slug) {
 
 export function generateMetadata({params}) {
   const {title, intro} = findPolicy(params.slug);
-  return {title: title + ' | Reyalo Market', description: intro};
+  return meta('/policies/'+params.slug,{title:title+' | Reyalo Market',description:intro});
 }
 
 export default function PolicyPage({params}) {
@@ -31,6 +33,7 @@ export default function PolicyPage({params}) {
         {policy.sections.map(([heading,body]) => <section key={heading}>
           <h2>{heading}</h2><p>{body}</p>
         </section>)}
+        {policy.slug==='cookie-policy'&&<AnalyticsChoice/>}
         <div className={s.contact}>Questions about this page? <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">Contact us on WhatsApp ↗</a></div>
       </div>
     </div>

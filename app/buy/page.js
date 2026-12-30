@@ -1,4 +1,5 @@
 'use client';
+import {track,rememberCheckout,verifiedPurchase} from '../../lib/analytics';
 import {useDialog} from '../../components/ActionDialog';
 import {useState,useEffect} from 'react';
 import {whatsappUrl} from '../../lib/contact';
@@ -24,7 +25,7 @@ export default function Buy({searchParams:q}){
           const orders=await fetch('/api/payments?order='+encodeURIComponent(q.order),{cache:'no-store'}).then(r=>r.json());
           const o=user?.role==='customer'&&orders.find?.(x=>x._id===q.order);
           if(!o)throw Error();
-          setOrder(o);
+          verifiedPurchase(o);setOrder(o);
         }else{
           const products=await fetch('/api/products').then(r=>r.json());
           if(q.cart==='1'){
@@ -57,7 +58,8 @@ export default function Buy({searchParams:q}){
       if(action==='cancel'){location.assign('/dashboard');return;}
       setOrder(result);
       history.replaceState(null,'','/buy?order='+result._id);
-      if(action==='submit')location.assign(message(result));
+      if(action==='reserve')track('begin_checkout',result.items);
+      if(action==='submit'){rememberCheckout(result);location.assign(message(result));}
     }catch{setError('Check My Account before retrying. Never pay twice.');}
     finally{setBusy(false);}
   }

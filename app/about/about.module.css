@@ -25,7 +25,7 @@
 .categories {margin:var(--space) auto;text-align:center}
 .categories>div {display:grid;grid-template-columns:repeat(8,1fr);gap:22px 10px;margin-top:28px}
 .categories a {font-weight:650;font-size:clamp(13px,1vw,16px)}
-.categories span {display:block;width:85%;max-width:118px;aspect-ratio:1;margin:0 auto 12px;border-radius:50%;background:url('/category-banners.png') no-repeat;background-size:300%;box-shadow:0 0 0 4px white,0 0 0 5px #d6eadc}
+.categories span {display:block;width:85%;max-width:118px;aspect-ratio:1;margin:0 auto 12px;border-radius:50%;background:url('/category-banners.webp') no-repeat;background-size:300%;box-shadow:0 0 0 4px white,0 0 0 5px #d6eadc}
 .categories a:is(:hover,:focus-visible) {color:#107737}
 .categories a:is(:hover,:focus-visible) span {box-shadow:0 0 0 4px white,0 0 0 6px #75b955}
 .guide {gap:6%;align-items:center;border-top:1px solid #dbebdb;padding-top:var(--space)}

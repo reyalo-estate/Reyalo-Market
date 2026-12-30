@@ -3,7 +3,7 @@
     ['How do I find a product?', 'Choose a category in the navigation bar or search for a product name, such as “aloe” or “coffee mug”. Open the product card to see a larger image, description and price.', '/#products', 'Browse products'],
     ['What does the Sample label mean?', 'A sample illustrates the kind of product you might find here. You can save it or include it in an enquiry. Ask about availability before making plans around a sample.'],
     ['How do I save something for later?', 'Tap the heart on a product card. Tap it again to remove the item. Your wishlist stays in this browser, so it can look different on another device.', '/?view=wishlist', 'Open wishlist'],
-    ['Where can I find discounts?', 'Open Deals to see products listed below their original price. Check the product page for the current price and discount.', '/?view=deals', 'Explore deals']
+    ['Where can I find discounts?', 'Open Deals to see products listed below their original price. Check the product page for the current price and discount.', '/deals', 'Explore deals']
   ]},
   { name: 'Cart & WhatsApp', items: [
     ['Can I shop without an account?', 'Yes. Select Add to Cart, then Continue as Guest. You can adjust quantities and send your cart to Reyalo Market on WhatsApp without signing in.'],
