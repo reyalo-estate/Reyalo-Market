@@ -221,3 +221,11 @@ Open Admin → Business → Cash Wallet, choose a customer, then enter an adjust
 Customers use My rewards → Wallet to request a withdrawal using their UPI ID and account holder name. The configured minimum defaults to ₹100. Only one pending or approved withdrawal is allowed at a time. Approval keeps the money on hold.
 
 Before paying, check the latest status and recipient with the customer. Use one payout operator to avoid duplicate external transfers. Send the full amount manually, verify success in your bank or UPI app, then use Mark as Paid and enter the transfer reference. The site records the payment and does not send funds, verify bank credits or remit tax. If the transfer status is uncertain, reconcile it before retrying or rejecting. Reject only unpaid requests to release the hold.
+
+### Product coupons
+
+- Approved vendors open **Dashboard → My Coupons → Create coupon** and pick their own approved product. Choose a percentage or fixed rupees per item, minimum quantity, start and end dates (inclusive, India time), usage limits and optional cap. A zero cap means no maximum. Codes use 3–24 letters, numbers, hyphens or underscores and start with a letter or number.
+- Super admins open **Products** and click a code under the price, or use **Coupons** to search by product, vendor or code. They can edit, pause and reactivate offers. Only the owning vendor can create or delete a coupon.
+- Shoppers can copy or select a code on the product page or apply it in the delivery popup. Check the final total before creating a UPI order. Only one code applies to each product line. Different products in one cart can have different codes.
+- Sellers fund the discount. The server calculates the reduced price and proportional BV at reservation. Fixed discounts are per unit. Caps apply across the product line and are rounded down to equal whole paise per unit for consistent returns. Commission, payment, returns and rewards use the saved order values.
+- Each eligible order uses one slot per applied coupon regardless of quantity. Unpaid, unexpired reservations and payments under review hold a slot. Cancelled, expired and rejected orders release it. Verified use remains counted after returns. Discount totals show original verified orders before returns. Editing or removing a code does not change reserved orders.

@@ -1,3 +1,4 @@
+import {quoteCoupon,usedOrders} from '../../../lib/coupons.js';
 import {rules} from '../../../lib/plan.js';
 import {adminUpi} from '../../../lib/upi.js';
 import sharp from 'sharp';
@@ -68,7 +69,7 @@ export async function POST(req){
       const plan=(await mongoose.connection.collection('marketPlan').findOne({_id:'active'},{session}))?.rules||rules;
       const items=[],stores=new Map();
       let paise=0;
-      for(const {product,qty,price} of lines){
+      for(const {product,qty,price,coupon} of lines){
         const p=await Product.findOne({_id:product,approved:true,paused:{$ne:true},deleted:{$ne:true},stock:{$gte:qty}}).session(session);
         if(!p||p.price!==price)return fail('Stock or price changed. Refresh your cart.');
         const key=String(p.vendor);
@@ -77,14 +78,31 @@ export async function POST(req){
           if(!vendor)return fail('Seller unavailable.');
           stores.set(key,{vendor:p.vendor,store:vendor.storeName||vendor.name,subtotal:0});
         }
-        const amount=Math.round(price*100)*qty;
+        let applied;
+        if(coupon!=null){
+          if(!valid(coupon.id)||!Number.isSafeInteger(coupon.version))return fail('Invalid coupon.');
+          const db=mongoose.connection.db,collection=db.collection('coupons');
+          const c=await collection.findOne({_id:new mongoose.Types.ObjectId(coupon.id),version:coupon.version,
+            product:p._id,vendor:p.vendor,deleted:false,active:true},{session});
+          applied=quoteCoupon({...p.toObject(),qty},c);
+          if(!applied||applied.price!==coupon.price||applied.bv!==coupon.bv)return fail('Coupon changed. Refresh and retry.',409);
+          const filter={...usedOrders(new Date()),'items.couponId':c._id};
+          const orders=db.collection('orders');
+          if(await orders.countDocuments(filter,{session})>=c.limit||
+             await orders.countDocuments({...filter,customer:u._id},{session})>=c.perUser)
+            return fail('Coupon usage limit reached.',409);
+        }
+        const amount=Math.round((applied?.price??price)*100)*qty;
         paise+=amount;
         if(!Number.isSafeInteger(paise)||paise>999999999999||price<=0||Math.round(price*100)/100!==price)return fail('Invalid order amount.');
         stores.get(key).subtotal+=amount;
-        items.push({bv:p.bv||0,mrp:p.originalPrice||price,product:p._id,vendor:p.vendor,name:p.name,price,qty});
+        items.push({bv:p.bv||0,mrp:p.originalPrice||price,product:p._id,vendor:p.vendor,name:p.name,price,qty,...applied});
       }
       // Validate every line before reserving stock in this transaction.
       for(const item of items){
+        // Serialize reservations with coupon edits and competing checkouts.
+        if(item.couponId)await mongoose.connection.db.collection('coupons').updateOne(
+          {_id:item.couponId},{$inc:{reservationRevision:1}},{session});
         await Product.updateOne({_id:item.product},{$inc:{stock:-item.qty,__v:1}},{session});
       }
       let fees=0;

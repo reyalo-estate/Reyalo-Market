@@ -7,6 +7,7 @@ import {useDialog,logoutDialog} from '../../components/ActionDialog';
 import {LanguageButton} from '../../components/Language';
 import Club from '../../components/Club';
 import Payments from '../../components/Payments';
+import Coupons from '../../components/Coupons';
 import ListingActions,{listingStatus} from '../../components/ListingActions';
 import {useRouter} from 'next/navigation';
 import {useState,useEffect} from 'react';
@@ -16,7 +17,7 @@ import s from './admin.module.css';
 
 const money=n=>'₹'+n.toLocaleString('en-IN');
 const date=value=>new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
-const sections=['Dashboard','Reviews','Orders','Payments','Products','Categories','Vendors','Customers','Reports','SEO','Business'];
+const sections=['Dashboard','Reviews','Orders','Payments','Products','Coupons','Categories','Vendors','Customers','Reports','Business'];
 const colors=['#108354','#edae38','#68beb0','#df7469'];
 const day=86400000;
 
@@ -88,7 +89,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
     ranks.set(item.product,r);
   }
   const top=[...ranks.values()].sort((a,b)=>b.count-a.count);
-  function go(p){if(!demo&&['Reviews','Vendors','Customers'].includes(p))router.refresh();setStatusFilter('All');setPage(p);setQ('');window.scrollTo(0,0)}
+  function go(p){setCouponProduct("");if(!demo&&['Reviews','Vendors','Customers'].includes(p))router.refresh();setStatusFilter('All');setPage(p);setQ('');window.scrollTo(0,0)}
   async function logout(){
     if(demo||busy||!await ask(logoutDialog))return;
     setBusy(true);
@@ -116,17 +117,30 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
         o.items.map(i=>i.name+' × '+i.qty).join(', ')
       ]]),short?'Orders':null)
   }
+  const [productCodes,setProductCodes]=useState({});
+  const [couponProduct,setCouponProduct]=useState('');
+  useEffect(()=>{
+    if(demo||page==='Coupons')return;
+    let live=true;
+    fetch('/api/coupons?manage=1',{cache:'no-store'}).then(r=>r.json()).then(rows=>{
+      if(!live||!Array.isArray(rows))return;
+      const codes={};
+      for(const row of rows)(codes[row.product]??=[]).push(row.code);
+      setProductCodes(codes);
+    }).catch(()=>{});
+    return ()=>{live=false};
+  },[page,demo]);
   const searching=!!q.trim();
   const home=!searching&&page==='Dashboard';
   const report=!searching&&page==='Reports';
   const show=p=>searching||page===p;
   const vendorById=new Map(vendors.map(v=>[v._id,v]));
-  const visibleProducts=products.filter(p=>(searching||page!=='Reviews'||isPending(p))&&(searching||page!=='Products'||statusFilter==='All'||listingStatus(p)===statusFilter)&&match(p.name,p.category,vendorById.get(p.vendor)?.name,vendorById.get(p.vendor)?.email,vendorById.get(p.vendor)?.storeName,p._id));
+  const visibleProducts=products.filter(p=>(searching||page!=='Reviews'||isPending(p))&&(searching||page!=='Products'||statusFilter==='All'||listingStatus(p)===statusFilter)&&match(p.name,p.category,productCodes[p._id]?.join(" "),vendorById.get(p.vendor)?.name,vendorById.get(p.vendor)?.email,vendorById.get(p.vendor)?.storeName,p._id));
   const metrics=[['Orders','Total orders',recent.length,'Last '+days+' days'],['Customers','Total customers',customers.length,'All accounts'],['Vendors','Active vendors',vendors.filter(v=>v.approved).length,'Approved accounts'],['Products','Live products',products.filter(p=>p.approved&&!p.paused).length,'Approved listings']];
   return <div className={s.shell}>
     <aside className={s.side}>
       <a href="/" className={s.logo}><img src="/trolley.png" alt=""/>{tr("Reyalo")} <b>{tr("Market")}</b></a>
-      <nav>{sections.filter(p=>!demo||!['Payments','SEO','Business'].includes(p)).map(p=><button key={p} aria-current={!searching&&page===p?'page':undefined} onClick={()=>go(p)}><Icon name={p==='Business'?'Payments':p==='SEO'?'Search':p==='Reviews'?'Bell':p}/>{tr(p)}{p==='Reviews'&&<em>{waiting}</em>}</button>)}</nav>
+      <nav>{sections.filter(p=>!demo||!['Payments','Coupons','Business'].includes(p)).map(p=><button key={p} aria-current={!searching&&page===p?'page':undefined} onClick={()=>go(p)}><Icon name={p==='Business'?'Payments':p==='Coupons'?'Products':p==='Reviews'?'Bell':p}/>{tr(p)}{p==='Reviews'&&<em>{waiting}</em>}</button>)}</nav>
       <div className={s.promo}><img src="/trolley.png" width="76" alt=""/><h2>{tr("Reyalo Market")}</h2><p>{tr("Explore the storefront from a shopper’s perspective.")}</p><a href="/">{tr("Visit store →")}</a></div>
     </aside>
     <div className={s.workspace}>
@@ -142,6 +156,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
           {(home||report||page==='Orders')&&!searching&&<div className={s.row}><select aria-label={tr("Order period")} value={days} onChange={e=>setDays(+e.target.value)}>{[7,30,90,365].map(d=><option value={d} key={d}>{tr("Last")} {d} {tr("days")}</option>)}</select>
           <button className={s.primary} onClick={exportReport}><Icon name="Export"/>{tr("Export report")}</button></div>}
         </div>
+        {!demo&&!searching&&page==='Coupons'&&<Coupons admin initialSearch={couponProduct} products={products} vendors={vendors}/>}
         {!demo&&!searching&&page==='Business'&&<Club role="admin" products={products}/>}
         {!demo&&!searching&&page==='SEO'&&<SeoManager products={products}/>}
         {(home||report)&&<>
@@ -173,7 +188,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
             </span>;
             return [
               isPending(p)?<ListingActions {...actions}>{tr(item)}</ListingActions>:p.paused||p.hidden?item:<a href={'/product/'+p._id}>{tr(item)}</a>,
-              p.category,money(p.price),p.stock??'—',
+              p.category,<div>{money(p.price)}{productCodes[p._id]?.map(code=><button key={code} title={tr('Coupons')} style={{display:'block',margin:'4px 0',padding:'4px 8px',background:'#eefaea',color:'#065931',fontSize:12,border:'1px dashed #72bc88',borderRadius:6}} onClick={()=>{go('Coupons');setCouponProduct(p._id)}}>{code}</button>)}</div>,p.stock??'—',
               vendor?<span>{vendor.storeName||vendor.name}{isPending(p)&&<small style={{display:'block'}}>{vendor.email}</small>}</span>:'—',
               <em>{demo?(p.approved?tr('Live'):tr('Pending')):tr(listingStatus(p))}{p.paused&&isPending(p)?tr(' · Pending'):''}</em>,
               <ListingActions {...actions}/>

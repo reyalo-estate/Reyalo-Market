@@ -1,4 +1,5 @@
 'use client';
+import {ProductOffers} from '../../../components/Offers';
 import {useText} from '../../../components/Language';
 
 import {categoryPath,productPath} from '../../../lib/seo';
@@ -61,6 +62,7 @@ export default function Details({product:p,related,seller,reviews}) {
         <p>{p.sample?tr('Sample item · Available for preview only'):inStock?tr(p.stock+' in stock'):tr('Out of stock')}</p>
         {!p.sample&&<p>{tr("MRP")} {money(p.originalPrice||p.price)} · {p.bv||0} {tr("BV")}</p>}
         <h2>{tr("About this product")}</h2>
+        {!p.sample&&inStock&&<ProductOffers item={{...p,qty}}/>}
         <p>{tr(p.overview||p.description)||p.name}</p>
         <div className={s.seller}>
           <span>{tr("By")} <strong>{tr(seller||(p.sample?'Reyalo Market':'Marketplace seller'))}</strong></span>

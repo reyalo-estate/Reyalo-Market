@@ -8,6 +8,7 @@ import Payments from '../../components/Payments';
 import {useState} from 'react';
 import ListingActions,{listingStatus} from '../../components/ListingActions';
 import VendorProof,{accountRequest} from '../../components/VendorProof';
+import Coupons from '../../components/Coupons';
 import VendorFields from '../../components/VendorFields';
 import Icon from '../admin/Icon';
 import CategoryField from '../../components/CategoryField';
@@ -93,9 +94,10 @@ export default function Vendor({user,products,orders,refresh,preview=false}) {
         <button onClick={()=>open('Orders')}>{tr("To dispatch ·")} {dispatch} →</button>
       </aside>
       <section className={s.panel}>
-        <div className={s.tabs}>{['Products','Orders','Profile',...(user.approved?['Add product']:[])].map(t=>
+        <div className={s.tabs}>{['Products','Orders','Profile',...(user.approved?['Add product',...(!preview?['My Coupons']:[])]:[])].map(t=>
           <button key={t} aria-pressed={tab===t} disabled={busy} onClick={()=>open(t)}>{t==='Add product'?tr('+ Add product'):tr(t)}</button>)}</div>
         {message&&<p role="status">{tr(message)}</p>}
+        {tab==='My Coupons'&&user.approved&&!preview&&<Coupons products={products}/>}
         {tab==='Products'&&<>
           <div className={s.search}>
             <input type="search" aria-label={tr("Search products")} placeholder={tr("Search products or categories")} value={query} onChange={e=>setQuery(e.target.value)}/>

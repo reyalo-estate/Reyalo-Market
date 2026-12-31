@@ -1,6 +1,7 @@
 import {me,fail} from '../../../../lib/server.js';
 import {Order} from '../../../../lib/models.js';
 
+export const dynamic='force-dynamic';
 export async function GET(req){
   const user=await me();
   if(user?.role!=='admin')return fail('Access denied.',403);

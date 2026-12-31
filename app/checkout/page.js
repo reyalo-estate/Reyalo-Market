@@ -2,6 +2,7 @@
 import {useText} from '../../components/Language';
 
 import {useLanguage} from '../../components/Extras';
+import {CouponBadge,useOffers} from '../../components/Offers';
 import Delivery from '../../components/Delivery';
 import {productPath} from '../../lib/seo';
 import { contactNumber } from '../../lib/contact.js';
@@ -15,6 +16,7 @@ export default function Cart() {
   const tr=useText();
   const t=useLanguage();
   const [user,setUser]=useState();
+  const offers=useOffers();
   const customer=user?.role==='customer';
   const [single,setSingle]=useState('');
   const [open,setOpen]=useState(false);
@@ -79,6 +81,7 @@ export default function Cart() {
             <div>
               <small>{tr(i.category)}{i.sample?tr(' · Sample'):''}</small>
               <h2><a onClick={rememberProduct} href={href}>{i.name}</a></h2>
+              <CouponBadge offers={offers} id={i.id}/>
               <p>{tr(i.description)}</p>
               <b>{money(i.price)} {tr("each")}</b>
               {loaded&&(!catalog.has(i.id)||(!i.sample&&(!i.stock||i.qty>i.stock)))&&<p role="alert">{i.stock?tr('Only '+i.stock+' in stock'):tr('Currently unavailable')}</p>}

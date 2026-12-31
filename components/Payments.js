@@ -55,7 +55,7 @@ export default function Payments({role}){
     {error&&<p role="alert">{tr(error)}</p>}
     {!customer&&!submitted.length&&!error&&<p>{tr("No submitted payments yet.")}</p>}
     {submitted.length>0&&<div className={s.list}>{submitted.map(o=><article key={o._id}>
-        <strong>{o.items.map(i=>i.name+' × '+i.qty).join(', ')} · {money(o.total)}</strong>
+        <strong>{o.items.map(i=>i.name+' × '+i.qty+(i.couponCode?' · '+i.couponCode:'')).join(', ')} · {money(o.total)}</strong>
         <p>{o.store} · {o.name} · #{o._id} · {new Date(o.submittedAt||o.createdAt).toLocaleString('en-IN')}</p>
         <b>{tr(o.status)}</b> {tr(o.reason)}
         {role==='admin'&&o.address&&<p>{o.address} · {o.phone}</p>}

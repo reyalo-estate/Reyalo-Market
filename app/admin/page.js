@@ -48,7 +48,7 @@ export default async function Admin({searchParams}) {
     delete order.subs;
   }
   const data=JSON.parse(JSON.stringify({users,products,orders}));
-  return <Panel initialPage={searchParams.section==='business'?'Business':searchParams.section==='seo'?'SEO':searchParams.section==='reviews'?'Reviews':searchParams.section==='products'?'Products':'Dashboard'} key="live" now={now} name={user.name} {...data}/>;
+  return <Panel initialPage={searchParams.section==='coupons'?'Coupons':searchParams.section==='business'?'Business':searchParams.section==='seo'?'SEO':searchParams.section==='reviews'?'Reviews':searchParams.section==='products'?'Products':'Dashboard'} key="live" now={now} name={user.name} {...data}/>;
 }
 
 

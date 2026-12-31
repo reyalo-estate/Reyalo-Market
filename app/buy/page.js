@@ -82,7 +82,7 @@ export default function Buy({searchParams:q}){
     {items?<div className={s.grid}>
       <section className={s.box}>
         <small>{tr("ORDER SUMMARY")}</small>
-        {items.map(i=><div key={i.product||i._id}><h2>{i.name}</h2>
+        {items.map(i=><div key={i.product||i._id}><h2>{i.name}</h2>{i.couponCode&&<small>{i.couponCode} · {tr("Coupon savings")} {money(i.couponDiscount)} · {i.bv} BV {tr("each")}</small>}
           <p>{i.qty} × {money(i.price)} = <strong>{money(i.qty*i.price)}</strong></p></div>)}
         <h2>{tr("Total ₹")}{total.toLocaleString('en-IN')}</h2>
         {order?<><strong>{order.store}</strong><p>{tr("Order #")}{order._id}</p><b>{tr(order.status)}</b></>:

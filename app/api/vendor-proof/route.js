@@ -2,6 +2,7 @@ import {me,fail} from '../../../lib/server.js';
 import {User} from '../../../lib/models.js';
 import {openProof} from '../../../lib/vendorProof.js';
 
+export const dynamic='force-dynamic';
 export async function GET(req){
   if((await me())?.role!=='admin')return fail('Admin only',403);
   const q=new URL(req.url).searchParams,id=q.get('id'),field=q.get('side');

@@ -53,10 +53,12 @@ function CatalogHeading({ view, q, category }) {
   </section>;
 }
 
+import {CouponBadge,useOffers} from '../components/Offers';
 export default function Catalog({ promotion,q, view, category, all, initialFilter }) {
   const tr=useText();
 
   const t=useLanguage();
+  const offers=useOffers();
   const isHome = !view && !q && category === 'All';
   const [homeFilter, setHomeFilter] = useState(initialFilter || 'All');
   function selectFilter(value) {
@@ -101,6 +103,7 @@ export default function Catalog({ promotion,q, view, category, all, initialFilte
         </div>
         <div className={styles.info}>
           <small>{tr(p.category)}{p.sample?tr(' · Sample'):tr(' · '+(p.bv||0)+' BV')}</small>
+          <CouponBadge offers={offers} id={p._id}/>
           <h3><a onClick={rememberProduct} href={productPath(p)}>{p.name}</a></h3>
           <p>{tr(p.description)}</p>
           <div><strong>₹{p.price}</strong>{discount > 0 && <del>₹{p.originalPrice}</del>}</div>
