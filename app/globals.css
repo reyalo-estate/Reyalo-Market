@@ -22,3 +22,16 @@ article img{width:100%;height:180px;object-fit:cover;border-radius:8px}article s
 }
 #products.chips {border-top:1px solid #b4dba9;padding-top:12px;margin-top:0}
 main:has(.list-loading) {min-height:100vh}
+
+html[data-theme=dark]{background:#101913}
+html[data-theme=dark] body{background:#12261f;color:#e9f7ed;min-height:100vh}
+html[data-theme=dark] main>*,html[data-theme=dark] footer,html[data-theme=dark] .site-header{filter:invert(1) hue-rotate(180deg);background-color:white}
+html[data-theme=dark] :is(main,footer,.site-header) :is(img,video,canvas,svg,[style*="background-position"]){filter:invert(1) hue-rotate(180deg)}
+html[data-theme=dark] :is(canvas,svg[height="208"],svg[height="200"]){background:white}
+@media print{html[data-theme=dark] body{filter:none}}
+
+.language-switch{background:#eff9ee;color:#07592a;border:1px solid #c1dfc4;border-radius:10px;padding:8px 12px;white-space:nowrap}
+html:lang(hi) body,html:lang(hi) :is(input,select,button,textarea){font-family:"Nirmala UI","Noto Sans Devanagari",Mangal,Arial,sans-serif;letter-spacing:normal}
+html:lang(hi) :is(h1,h2,h3,button,label,summary){line-height:1.42;letter-spacing:normal}
+html:lang(hi) :is(button,summary){overflow-wrap:anywhere}
+html:lang(hi) :is(input,select,textarea){line-height:1.5}

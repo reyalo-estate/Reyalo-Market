@@ -1,14 +1,17 @@
-﻿import s from './WishlistBanner.module.css';
+
+import {useText} from './Language';
+import s from './WishlistBanner.module.css';
 
 export default function WishlistBanner({count}) {
+  const tr=useText();
   return <section className={s.banner} aria-labelledby="wishlist-title">
     <div className={s.copy}>
       <div className={s.label}>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21 3 12C-3 4 7 0 12 6c5-6 15-2 9 6Z"/></svg>
-        Saved for later
+        {tr("Saved for later")}
       </div>
-      <h1 id="wishlist-title">Wishlist <span aria-live="polite">{count!=null && count+' '+(count===1?'item':'items')}</span></h1>
-      <a href="/#products">Continue shopping <span aria-hidden="true">→</span></a>
+      <h1 id="wishlist-title">{tr("Wishlist")} <span aria-live="polite">{count!=null && tr(count+' '+(count===1?'item':'items'))}</span></h1>
+      <a href="/#products">{tr("Continue shopping")} <span aria-hidden="true">→</span></a>
     </div>
     <svg className={s.art} viewBox="0 0 370 195" aria-hidden="true">
       <defs>

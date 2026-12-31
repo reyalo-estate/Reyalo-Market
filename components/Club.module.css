@@ -1,0 +1,21 @@
+.club{color:#173b2d;background:white;padding:clamp(14px,2vw,28px);margin:18px 0;border:1px solid #cde5d7;border-radius:18px;overflow-wrap:anywhere;font-size:14px;line-height:1.55;box-shadow:0 6px 22px #17432a08}
+.club fieldset{min-width:0;border:none;margin:0;padding:0}
+.club h2,.club h3{margin:8px 0;color:#11462d}
+.club p{font-size:14px;margin:8px 0}
+.club article,.club details,.club form{background:#fff;border:1px solid #d2e6d7;border-radius:12px;margin:12px 0;padding:14px}
+.club summary{color:#075734;cursor:pointer;font-weight:650}
+.club button,.club a{color:#075c36;background:#eef8ef;border:1px solid #c2e0cd;font:inherit;font-weight:600;padding:8px 12px;border-radius:10px;margin:5px 5px 5px 0;cursor:pointer}
+.club button:hover,.club button[aria-pressed=true],.club form button{background:#08623b;color:white}
+.club button:disabled{opacity:.55;cursor:default}
+.top,.tabs{display:flex;align-items:center;flex-wrap:wrap;gap:3px}
+.top{justify-content:space-between}
+.club :is(input,textarea,select){width:100%;font:inherit;background:white;color:#112e20;margin:6px 0;border:1px solid #bdd7c4;border-radius:9px;padding:10px;min-width:0}
+.club input[type=month],.club input[type=checkbox]{width:auto}
+.club label{display:block;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:10px;margin:12px 0}
+.cards>div{background:linear-gradient(120deg,#eff9eb,#f7fcfb);border-radius:12px;padding:14px}
+.cards strong{display:block;font-size:20px;color:#075734}
+.club progress{accent-color:#098745;width:100%;display:block;margin:8px auto}
+.club .badge{background:#fff7dc;color:#775109;border-radius:10px;padding:9px 12px;font-size:13px}
+.status:not(:empty){position:sticky;top:90px;z-index:4;background:#16432a;color:white;padding:10px;border-radius:10px}
+@media(max-width:580px){.club button{font-size:13px;padding:8px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.cards strong{font-size:16px}}

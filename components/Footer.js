@@ -1,4 +1,7 @@
-﻿import { policies } from '../lib/policies';
+
+import {useText} from './Language';
+import {Preferences} from './Extras';
+import { policies } from '../lib/policies';
 import BackToTop from './BackToTop';
 import Updates from './Updates';
 import s from './Footer.module.css';
@@ -25,36 +28,37 @@ function Icon({path}) {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg>;
 }
 export default function Footer() {
+  const tr=useText();
   return <footer className={s.footer}>
     <div className={s.columns}>
       <div className={s.brand}>
-        <a href="/"><img src="/trolley.png" alt=""/>Reyalo <b>Market</b></a>
-        <p>Multi-Category Online Marketplace<br/>with Trusted Vendors</p>
+        <a href="/"><img src="/trolley.png" alt=""/>{tr("Reyalo")} <b>{tr("Market")}</b></a>
+        <p>{tr("Multi-Category Online Marketplace")}<br/>{tr("with Trusted Vendors")}</p>
         <div className={s.badges}>{badges.map(([title,label,path]) =>
-          <div key={title}><Icon path={path}/>{title}<br/>{label}</div>)}</div>
+          <div key={title}><Icon path={path}/>{tr(title)}<br/>{tr(label)}</div>)}</div>
       </div>
       {groups.map(([title,path,links]) => <div key={title}>
-        <h2><Icon path={path}/>{title}</h2>
+        <h2><Icon path={path}/>{tr(title)}</h2>
         <ul>{links.map(([label,target]) => <li key={label}>
-          {target.startsWith('/') ? <a href={target}>{label}</a> :
-            <details><summary>{label}</summary><p>{target}</p></details>}
+          {target.startsWith('/') ? <a href={target}>{tr(label)}</a> :
+            <details><summary>{tr(label)}</summary><p>{tr(target)}</p></details>}
         </li>)}</ul>
       </div>)}
       <div className={s.updates}>
-        <h2><Icon path="M2 4h20v16H2zM2 5l10 8L22 5"/>Stay Updated</h2>
-        <p>Get the latest deals, new arrivals and offers directly in your inbox.</p>
-        <Updates/>
+        <h2><Icon path="M2 4h20v16H2zM2 5l10 8L22 5"/>{tr("Stay Updated")}</h2>
+        <p>{tr("Get the latest deals, new arrivals and offers directly in your inbox.")}</p>
+        <Updates/><Preferences/>
       </div>
     </div>
     <div className={s.bottom}>
-      <span>© {new Date().getFullYear()} <strong>Reyalo Market.</strong> All Rights Reserved.</span>
+      <span>© {new Date().getFullYear()} <strong>{tr("Reyalo Market.")}</strong> {tr("All Rights Reserved.")}</span>
       <a className={s.credit} href="https://dizibrandmedia.com/" target="_blank" rel="noopener noreferrer">
-        Created by <strong>Dizibrand Media</strong>
+        {tr("Created by")} <strong>{tr("Dizibrand Media")}</strong>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 13 13 3M4 3h9v9"/>
         </svg>
       </a>
-      <div>{policies.map(({slug,title}) => <a key={slug} href={'/policies/'+slug}>{title}</a>)}</div>
+      <div>{policies.map(({slug,title}) => <a key={slug} href={'/policies/'+slug}>{tr(title)}</a>)}</div>
       <BackToTop/>
     </div>
   </footer>;

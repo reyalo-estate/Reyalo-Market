@@ -201,3 +201,23 @@ Set NEXT_PUBLIC_SITE_URL to the final HTTPS origin before building. The fallback
 5. Optional GA4 is disabled until NEXT_PUBLIC_GA_ID is set at build time and a visitor opts in on /policies/cookie-policy. Turn off automatic form and site-search measurement in the property to avoid extra data collection. Purchase events require a submitted order followed by a verified status viewed in the same browser on the customer dashboard or order page. Offline approvals without a return visit will not be counted. Use the admin payments ledger for reconciliation.
 
 Run node scripts/web-assets.mjs after replacing the catalog, category or authentication background PNGs. Run node --experimental-test-module-mocks --test tests/*.test.mjs for the automated checks.
+
+## Business tools and referral previews
+
+See the [customer, vendor and Super Admin guide](BUSINESS.md) for setup, returns, test balances, CSV reports, notifications and security. Reward entries have no cash value.
+
+### Vendor photo review
+
+New vendor applications require both sides of a masked Aadhaar or voter ID, a PAN front photo and consent. Photos are for manual review only. The app does not mask numbers or authenticate documents. Never use real identity documents for testing.
+
+Set a strong, private VENDOR_DOCUMENT_KEY in the deployment environment before accepting applications. Without it, the app derives a separate encryption key from JWT_SECRET. Keep the selected secret stable across deployments. Changing it while applications are pending makes their photos unreadable and requires a decline and resubmission.
+
+Use Admin → Vendors → Details to open each photo. Approval and decline remove the encrypted photos from the active user record. Declined applicants can resubmit from their profile. Existing approved vendors keep their access. Database backups have separate retention settings.
+
+### Manual cash withdrawals
+
+Open Admin → Business → Cash Wallet, choose a customer, then enter an adjustment amount and reason. Only manual cash entries are redeemable. Preview earnings, simulated tax and repurchase credit remain separate.
+
+Customers use My rewards → Wallet to request a withdrawal using their UPI ID and account holder name. The configured minimum defaults to ₹100. Only one pending or approved withdrawal is allowed at a time. Approval keeps the money on hold.
+
+Before paying, check the latest status and recipient with the customer. Use one payout operator to avoid duplicate external transfers. Send the full amount manually, verify success in your bank or UPI app, then use Mark as Paid and enter the transfer reference. The site records the payment and does not send funds, verify bank credits or remit tax. If the transfer status is uncertain, reconcile it before retrying or rejecting. Reject only unpaid requests to release the hold.

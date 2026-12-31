@@ -1,4 +1,6 @@
-﻿'use client';
+'use client';
+import {useText} from '../../components/Language';
+
 import { useEffect, useState } from 'react';
 import Vendor from './Vendor';
 import Customer from './Customer';
@@ -11,6 +13,7 @@ async function get(url) {
 }
 
 export default function Dashboard() {
+  const tr=useText();
   const [account, setAccount] = useState(null);
   const [failed, setFailed] = useState(false);
   async function load() {
@@ -29,11 +32,11 @@ export default function Dashboard() {
     }
   }
   useEffect(() => { load(); }, []);
-  if (failed) return <div className="box"><p role="alert">Could not load your account.</p><button onClick={load}>Try again</button></div>;
-  if (!account) return <p>Loading…</p>;
+  if (failed) return <div className="box"><p role="alert">{tr("Could not load your account.")}</p><button onClick={load}>{tr("Try again")}</button></div>;
+  if (!account) return <p>{tr("Loading…")}</p>;
   const {user, orders, products} = account;
-  if (!user) return <AuthForm onSuccess={load}/>;
+  if (!user) return <AuthForm initialRegister={new URLSearchParams(location.search).get("register")==="1"} onSuccess={load}/>;
   if (user.role === 'customer') return <Customer key={user._id} user={user} orders={orders} refresh={load}/>;
   if (user.role === 'vendor') return <Vendor key={user._id} user={user} orders={orders} products={products} refresh={load}/>;
-  return <p>Account unavailable.</p>;
+  return <p>{tr("Account unavailable.")}</p>;
 }

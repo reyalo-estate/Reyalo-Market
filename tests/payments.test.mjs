@@ -10,7 +10,7 @@ const buyer={role:'customer',_id:'1'.repeat(24),name:'Test'};
 const vendor={role:'vendor',_id:'2'.repeat(24),approved:true};
 const product={_id:'3'.repeat(24),name:'Tea',price:999,stock:3,vendor:vendor._id};
 mock.module('../lib/server.js',{namedExports:{me:async()=>actor,fail:(error,status=400)=>Response.json({error},{status})}});
-mock.module('mongoose',{defaultExport:{connection:{transaction:fn=>fn({})}}});
+mock.module('mongoose',{defaultExport:{Types:{ObjectId:class{}},connection:{db:{collection:()=>({insertMany:async()=>{}})},collection:()=>({findOne:async()=>null}),transaction:fn=>fn({})}}});
 function match(q){
   return order&&Object.entries(q).every(([k,v])=>{
     if(k==='$or')return v.some(match);

@@ -1,8 +1,11 @@
 'use client';
+import {useText} from './Language';
+
 import {useEffect,useState,useId} from 'react';
 import {suggestions} from '../lib/suggestions';
 
 export default function ProductSearch({children}){
+  const tr=useText();
   const id=useId();
   const [query,setQuery]=useState('');
   const [items,setItems]=useState(null);
@@ -11,7 +14,7 @@ export default function ProductSearch({children}){
   const [failed,setFailed]=useState(false);
   const term=query.trim();
   const open=focused&&!!term;
-  const rows=open&&items?suggestions(items,term):[];
+  const rows=open&&items?suggestions(items,term,tr):[];
   useEffect(()=>{setQuery(new URLSearchParams(location.search).get('q')||'')},[]);
   useEffect(()=>{
     if(!focused)return;
@@ -40,23 +43,23 @@ export default function ProductSearch({children}){
     }
   }
   return <form action="/" role="search" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))close()}}>
-    <input name="q" aria-label="Search products" role="combobox" aria-autocomplete="list" autoComplete="off"
+    <input name="q" aria-label={tr("Search products")} role="combobox" aria-autocomplete="list" autoComplete="off"
       aria-expanded={open} aria-controls={open?id:undefined} aria-activedescendant={open&&rows[index]?id+'-'+index:undefined}
-      placeholder="Search for products, brands and more..." value={query}
+      placeholder={tr("Search for products, brands and more...")} value={query}
       onFocus={()=>setFocused(true)} onClick={()=>setFocused(true)} onKeyDown={handleKey}
       onChange={e=>{setQuery(e.target.value);setFocused(true);setIndex(-1)}}/>
     {children}
-    {open&&<div className="search-results" id={id} role="listbox" aria-label="Search suggestions">
-      {!rows.length&&<div role="status">{failed?'Press Enter to search':!items?'Searching…':'No matching products'}</div>}
+    {open&&<div className="search-results" id={id} role="listbox" aria-label={tr("Search suggestions")}>
+      {!rows.length&&<div role="status">{failed?tr('Press Enter to search'):!items?tr('Searching…'):tr('No matching products')}</div>}
       {rows.map(({href,label,product},i)=><a key={href} href={href} id={id+'-'+i} role="option" tabIndex={-1}
         aria-selected={index===i} onMouseDown={e=>e.preventDefault()}>
         {product?<>
           {product.sample&&!product.image?
             <i style={{backgroundPosition:product.tile%4*100/3+'% '+Math.floor(product.tile/4)*100/3+'%'}}/>:
             <img src={product.image||'/trolley.png'} alt=""/>}
-          <span>{label}<small>{product.category}</small></span>
+          <span>{label}<small>{tr(product.category)}</small></span>
           <b>₹{product.price.toLocaleString('en-IN')}</b>
-        </>:<><span>{label}<small>Category</small></span><b>↗</b></>}
+        </>:<><span>{tr(label)}<small>{tr("Category")}</small></span><b>↗</b></>}
       </a>)}
     </div>}
   </form>;

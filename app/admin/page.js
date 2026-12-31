@@ -1,3 +1,5 @@
+
+import {serverText} from '../../lib/locale';
 import { shipmentStatus } from '../../lib/shipment';
 import { me } from '../../lib/server';
 import { User, Order } from '../../lib/models';
@@ -25,27 +27,28 @@ function demoData(now) {
 }
 
 export default async function Admin({searchParams}) {
+  const tr=serverText();
   const now=Date.now();
   if(searchParams.preview==='1') return <Panel key="preview" demo now={now} name="Reyalo Admin" {...demoData(now)} />;
   const user=await me();
   if(user?.role!=='admin') return <div className={s.gate}><section>
-    <img src="/trolley.png" width="86" alt="Reyalo Market"/>
-    <h1>Reyalo Market Admin</h1>
-    <p>{user?'This account does not have admin access.':'Sign in with your admin account to manage the marketplace.'}</p>
-    <a href="/dashboard">{user?'My account':'Admin login'}</a>
-    <a href="/admin?preview=1">Explore demo dashboard →</a>
+    <img src="/trolley.png" width="86" alt={tr("Reyalo Market")}/>
+    <h1>{tr("Reyalo Market Admin")}</h1>
+    <p>{user?tr('This account does not have admin access.'):tr('Sign in with your admin account to manage the marketplace.')}</p>
+    <a href="/dashboard">{user?tr('My account'):tr('Admin login')}</a>
+    <a href="/admin?preview=1">{tr("Explore demo dashboard →")}</a>
   </section></div>;
   const [users, products, orders] = await Promise.all([
-    User.find({role:{$in:['customer','vendor']}}).select('name email role approved phone address storeName city state pinCode declineReason __v').lean(),
+    User.find({role:{$in:['customer','vendor']}}).select('name email role approved phone address storeName city state pinCode declineReason proofId identityType __v').lean(),
     listings(true),
-    Order.find({status:'Verified'}).select('name total createdAt items subs.awb').sort('-createdAt').lean()
+    Order.find({status:'Verified'}).select('name total createdAt items deliveredAt subs.awb').sort('-createdAt').lean()
   ]);
   for(const order of orders){
-    order.status=shipmentStatus(order.subs);
+    order.status=order.deliveredAt?'Delivered':shipmentStatus(order.subs);
     delete order.subs;
   }
   const data=JSON.parse(JSON.stringify({users,products,orders}));
-  return <Panel initialPage={searchParams.section==='seo'?'SEO':searchParams.section==='reviews'?'Reviews':searchParams.section==='products'?'Products':'Dashboard'} key="live" now={now} name={user.name} {...data}/>;
+  return <Panel initialPage={searchParams.section==='business'?'Business':searchParams.section==='seo'?'SEO':searchParams.section==='reviews'?'Reviews':searchParams.section==='products'?'Products':'Dashboard'} key="live" now={now} name={user.name} {...data}/>;
 }
 
 

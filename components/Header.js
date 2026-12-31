@@ -1,4 +1,7 @@
-﻿'use client';
+'use client';
+import {useText} from './Language';
+
+import {useLanguage} from './Extras';
 import {categoryPath} from '../lib/seo';
 import { useEffect, useState } from 'react';
 
@@ -17,7 +20,9 @@ function Icon({ name }) {
 }
 
 export default function Header({ wishlist = false }) {
+  const tr=useText();
   const [account, setAccount] = useState('');
+  const t=useLanguage();
   const pathname = usePathname();
   const isAuthPage = pathname === '/dashboard' && !account;
   const showCategories = (pathname === '/' || pathname.startsWith('/category/') || pathname==='/deals') && !wishlist;
@@ -60,44 +65,44 @@ export default function Header({ wishlist = false }) {
   }, []);
   return <header data-categories={showCategories} data-auth={isAuthPage} className={stripHidden ? 'site-header strip-hidden' : 'site-header'}>
     <div className="announcement">
-      <span className="strip-side strip-dispatch" title="Direct Dispatch">
+      <span className="strip-side strip-dispatch" title={tr("Direct Dispatch")}>
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 5h11v12H9m-4 0H2m12-9h5l4 5v4h-2m-4 0h-3M1 9h7m-6 4h4"/>
           <circle cx="7" cy="18" r="2"/><circle cx="19" cy="18" r="2"/>
         </svg>
-        <span>Direct Dispatch</span>
+        <span>{tr("Direct Dispatch")}</span>
       </span>
       <svg className="arrival-stars" aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="currentColor">
         <path d="M9 3Q10 12 18 13Q10 14 9 23Q8 14 0 13Q8 12 9 3Z"/>
         <path d="M18 0Q19 5 24 6Q19 7 18 12Q17 7 12 6Q17 5 18 0Z"/>
       </svg>
-      <span>Discover <strong>new arrivals</strong><span className="arrival-extra"> across categories</span></span>
-        <a className="strip-shop" href="/#products">Shop now
+      <span>{tr("Discover")} <strong>{tr("new arrivals")}</strong><span className="arrival-extra"> {tr("across categories")}</span></span>
+        <a className="strip-shop" href="/#products">{tr("Shop now")}
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M3 12h17m-6-6 6 6-6 6"/>
         </svg>
       </a>
-        <span className="strip-side strip-trust" title="Trusted Vendors">
+        <span className="strip-side strip-trust" title={tr("Trusted Vendors")}>
           <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 2Q8 5 3 5v6q0 7 9 11 9-4 9-11V5q-5 0-9-3ZM8 12l3 3 5-6"/>
           </svg>
-          <span>Trusted Vendors</span>
+          <span>{tr("Trusted Vendors")}</span>
         </span>
     </div>
     <div className="market">
     <div className="topbar">
-      <a href="/" className="logo"><img src="/trolley.png" alt="" /><span>Reyalo <b>Market</b></span></a>
-      <ProductSearch><button aria-label="Search"><Icon name="search" /></button></ProductSearch>
+      <a href="/" className="logo"><img src="/trolley.png" alt="" /><span>{tr("Reyalo")} <b>{tr("Market")}</b></span></a>
+      <ProductSearch><button aria-label={tr("Search")}><Icon name="search" /></button></ProductSearch>
       <div className="actions">
-        <a href="/dashboard" aria-label={account || "Login / Sign Up"}><Icon name="user" /><span style={{maxWidth:92,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{account ? <>Hi, {account.split(" ")[0]}<br/>My Account</> : <>Login /<br/>Sign Up</>}</span></a>
-        <a href="/?view=wishlist" aria-label="Wishlist"><Icon name="heart" /><span>Wishlist</span></a>
-        <a href="/checkout" className="basket" aria-label={`Cart, ${count} items`}><Icon name="cart" /><strong>{count}</strong><span>Cart</span></a>
+        <a href="/dashboard" aria-label={account || tr("Login / Sign Up")}><Icon name="user" /><span style={{maxWidth:92,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{account ? <>{tr("Hi,")} {account.split(" ")[0]}<br/>{tr("My Account")}</> : <>{tr("Login /")}<br/>{tr("Sign Up")}</>}</span></a>
+        <a href="/?view=wishlist" aria-label={tr("Wishlist")}><Icon name="heart" /><span>{t('Wishlist','पसंदीदा')}</span></a>
+        <a href="/checkout" className="basket" aria-label={tr(`Cart, ${count} items`)}><Icon name="cart" /><strong>{count}</strong><span>{t('Cart','कार्ट')}</span></a>
       </div>
     </div>
-    {showCategories && <nav aria-label="Product categories">
-      <a href="/" className="all"><Icon name="menu" />All Categories</a>
-      {categories.map(c => <a key={c} aria-current={active === c || pathname===categoryPath(c) ? 'page' : undefined} href={categoryPath(c)}>{c}</a>)}
-      <a className="deals" aria-current={active === 'Deals' || pathname==='/deals' ? 'page' : undefined} href="/deals">Deals</a>
+    {showCategories && <nav aria-label={tr("Product categories")}>
+      <a href="/" className="all"><Icon name="menu" />{t('All Categories','सभी श्रेणियाँ')}</a>
+      {categories.map(c => <a key={c} aria-current={active === c || pathname===categoryPath(c) ? 'page' : undefined} href={categoryPath(c)}>{tr(c)}</a>)}
+      <a className="deals" aria-current={active === 'Deals' || pathname==='/deals' ? 'page' : undefined} href="/deals">{t('Deals','ऑफ़र')}</a>
     </nav>}
     </div>
   </header>;

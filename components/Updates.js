@@ -1,8 +1,11 @@
-﻿'use client';
-import { useEffect, useState } from 'react';
+'use client';
+import {useText} from './Language';
+
+import { useState } from 'react';
 import s from './Footer.module.css';
 
 export default function Updates() {
+  const tr=useText();
   const [status,setStatus] = useState('');
   async function subscribe(event) {
     event.preventDefault();
@@ -20,8 +23,14 @@ export default function Updates() {
       setStatus('Could not sign up. Check your email and try again.');
     }
   }
-  const [url, setUrl] = useState('');
-  useEffect(() => setUrl(encodeURIComponent(window.location.origin + '/')), []);
+  function share(prefix) {
+    const home = window.location.origin + '/';
+    const instagram = prefix.startsWith('https://www.instagram');
+    if (instagram) navigator.clipboard?.writeText(home).catch(() => {});
+    const destination = instagram ? prefix : prefix + encodeURIComponent(home);
+    if (prefix.startsWith('mailto:')) window.location.href = destination;
+    else window.open(destination, '_blank', 'noopener,noreferrer');
+  }
   const links = [
     ['Open Instagram Direct and copy link', 'https://www.instagram.com/direct/inbox/', 'M8 2h8a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V8a6 6 0 0 1 6-6ZM16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0M17.5 6.5h.1', true],
     ['Share on Facebook', 'https://www.facebook.com/sharer/sharer.php?u=', 'M14 23V13h3.4l.6-4h-4V6.5C14 5.2 14.5 5 16 5h2V1.3A21 21 0 0 0 15 1c-3.4 0-5.5 2-5.5 5.5V9H6v4h3.5v10Z'],
@@ -31,20 +40,19 @@ export default function Updates() {
   ];
   return <>
     <form onSubmit={subscribe}>
-      <input name="email" type="email" required maxLength={254} placeholder="Enter your email address" aria-label="Email address"/>
-      <button disabled={status === 'Saving…'} aria-label="Subscribe"><svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M1 10 23 1l-6 22-6-7 8-11L8 14Z"/></svg></button>
+      <input name="email" type="email" required maxLength={254} placeholder={tr("Enter your email address")} aria-label={tr("Email address")}/>
+      <button disabled={status === 'Saving…'} aria-label={tr("Subscribe")}><svg viewBox="0 0 24 24" fill="white" aria-hidden="true"><path d="M1 10 23 1l-6 22-6-7 8-11L8 14Z"/></svg></button>
     </form>
-    <small role="status">{status}</small>
-    <h3>Share Reyalo</h3>
+    <small role="status">{tr(status)}</small>
+    <h3>{tr("Share Reyalo")}</h3>
     <div className={s.share}>
       {links.map(([label, prefix, path, outline]) => (
-        <a key={label} href={prefix.startsWith('https://www.instagram') ? prefix : url ? prefix + url : undefined} aria-label={label} title={label}
-          onClick={prefix.startsWith('https://www.instagram') ? () => navigator.clipboard?.writeText(location.origin + '/').catch(() => {}) : undefined} target={prefix.startsWith('mailto:') ? undefined : '_blank'} rel="noopener noreferrer">
-          <svg aria-hidden="true" viewBox="0 0 24 24" strokeLinecap="round" fill={!outline ? 'currentColor' : 'none'}
+        <button key={label} type="button" aria-label={tr(label)} title={tr(label)} onClick={() => share(prefix)}>
+          <svg width="22" height="22" aria-hidden="true" viewBox="0 0 24 24" strokeLinecap="round" fill={!outline ? 'currentColor' : 'none'}
             stroke={!outline ? 'none' : 'currentColor'} strokeWidth="2" strokeLinejoin="round" fillRule="evenodd">
-            <path d={path}/>
+            <path d={path} fill={outline ? "none" : "#fff"}/>
           </svg>
-        </a>
+        </button>
       ))}
     </div>
   </>;

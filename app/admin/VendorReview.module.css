@@ -22,3 +22,6 @@ div.actions button:hover{filter:brightness(.94)}
 div.actions button:disabled{opacity:.55;cursor:default}
 .modal .actions{margin-top:14px}
 .modal .actions button{flex:1;padding:12px;font-size:14px}
+
+.proofs{margin:12px 20px;padding:14px;background:#eff9f2;border-radius:12px}
+.proofs a{display:inline-block;color:#075935;padding:8px 12px 8px 0;font-weight:600;text-decoration:underline}

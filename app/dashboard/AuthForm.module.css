@@ -111,3 +111,7 @@ main:has(> .card[data-register="false"])::before {
   }
 }
 .card p {line-height:1.5;color:#3c5646;font-size:14px}
+
+.card label.check{grid-column:1/-1;display:flex;align-items:center;gap:10px;cursor:pointer;line-height:1.45}
+.card label.check input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;padding:0;accent-color:#076338;cursor:pointer}
+.check strong{color:#a72919}

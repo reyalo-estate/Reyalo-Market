@@ -1,4 +1,6 @@
-﻿import Image from 'next/image';
+
+import {useText} from './Language';
+import Image from 'next/image';
 import products from '../public/market-hero.png';
 import styles from './Hero.module.css';
 
@@ -10,28 +12,29 @@ const benefits = [
 ];
 
 export default function Hero() {
+  const tr=useText(), hi=tr("Home")!=="Home";
   return <section className={styles.hero}>
     <div className={styles.banner}>
       <div className={styles.copy}>
-        <h1>Multi-Category<br/>Online Marketplace<br/>with <span>Trusted Vendors<svg aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none">
+        <h1>{hi?"कई श्रेणियाँ":"Multi-Category"}<br/>{hi?"एक ऑनलाइन बाज़ार":"Online Marketplace"}<br/>{!hi&&"with "}<span>{tr("Trusted Vendors")}<svg aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none">
           <path fill="#91d957" d="M2 10Q132 -8 296 7Q304 10 295 11Q142 3 5 14Q-2 14 2 10"/>
         </svg></span></h1>
-        <p>Shop from a wide range of categories, discover new arrivals, and support verified businesses.</p>
+        <p>{tr("Shop from a wide range of categories, discover new arrivals, and support verified businesses.")}</p>
         <div className={styles.links}>
           <a href="#products">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>
-            Shop Now <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            {tr("Shop Now")} <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
           <a href="/dashboard?role=vendor">
             <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 11v10h16V11M2 9l2-6h16l2 6q0 5-5 2-2 3-5 0-3 3-5 0-5 3-5-2ZM9 21v-6h6v6"/></svg>
-            Become a Seller
+            {tr("Become a Seller")}
           </a>
         </div>
       </div>
-      <Image src={products} priority sizes="(max-width: 680px) 96vw, 52vw" alt="Reyalo Market bag with skincare products, towels and herbal powder" />
+      <Image src={products} priority sizes="(max-width: 680px) 96vw, 52vw" alt={tr("Reyalo Market bag with skincare products, towels and herbal powder")} />
     </div>
     <ul>{benefits.map(([title, detail, path]) => <li key={title}>
       <svg viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" strokeLinecap="round" fill="none" aria-hidden="true"><path d={path}/></svg>
-      <span>{title}<br/>{detail}</span>
+      <span>{tr(title)}<br/>{tr(detail)}</span>
     </li>)}</ul>
   </section>;
 }

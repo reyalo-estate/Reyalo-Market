@@ -1,3 +1,6 @@
+import {photoSet} from './vendorFixture.mjs';
+import {randomUUID} from 'node:crypto';
+process.env.JWT_SECRET=randomUUID();
  import {mock,test} from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -61,7 +64,10 @@ test('Vendor approval, product review, ownership, stock, pause and reapproval',a
   await request(vendor,api.POST,data,403);
   await request(other,api.POST,{...data,category:'All'},400);
   await request(other,auth.PATCH,{id:vendor._id,action:'approve',version:0},403);
-  await request(admin,auth.PATCH,{id:vendor._id,action:'approve',version:0});
+  await request(admin,auth.PATCH,{id:vendor._id,action:'approve',version:0,documentsReviewed:true},400);
+  Object.assign(vendor,{proofId:'example',documentConsentAt:new Date()});
+  await request(admin,auth.PATCH,{id:vendor._id,action:'approve',version:0},400);
+  await request(admin,auth.PATCH,{id:vendor._id,action:'approve',version:0,documentsReviewed:true});
   await request(vendor,api.POST,{...data,category:'  Tea   Blends ',approved:true,vendor:other._id});
   assert.equal((await list(vendor))[0].approved,false);
   assert.equal((await list(other)).length,0);
@@ -111,7 +117,7 @@ test('Vendor review permissions, decline reason, stale decisions and deletion',a
   assert.equal(applicant.declineReason,'Check address');
   assert.equal(applicant.approved,false);
   await request(admin,auth.PATCH,{...decision,action:'approve'},409);
-  await request(applicant,auth.PUT,{name:'Test owner',storeName:'Test shop',phone:'9999999999',address:'Test road',city:'City',state:'State',pinCode:'123456'});
+  await request(applicant,auth.PUT,{...await photoSet(),name:'Test owner',storeName:'Test shop',phone:'9999999999',address:'Test road',city:'City',state:'State',pinCode:'123456'});
   assert.equal(applicant.declineReason,null);
   assert.equal(applicant.approved,false);
   await request(admin,auth.PATCH,{...decision,version:2,reason:'Check mobile'});

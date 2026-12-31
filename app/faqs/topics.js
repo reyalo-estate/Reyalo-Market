@@ -27,16 +27,16 @@
   { name: 'Selling on Reyalo', items: [
     ['How do I become a vendor?', 'Choose Create Account and select Vendor. After registration, an admin reviews your vendor profile. Once approved, you can add your first product from the vendor dashboard.', '/dashboard?role=vendor', 'Start registration'],
     ['Why is my product still pending?', 'Vendor approval and product approval are separate. Each new listing goes to the admin for review before shoppers can see it. Check the Products tab for its current status.'],
-    ['How does vendor commission work?', 'Reyalo Market retains 5% of each verified sale. The Super Admin transfers the balance to the vendor manually. Both dashboards show payout status.'],
+    ['How does vendor commission work?', 'Reyalo Market retains the agreed commission of each verified sale. The Super Admin transfers the balance to the vendor manually. Both dashboards show payout status.'],
     ['Can I edit my products and update stock?', 'Yes. Use Stock to change available units directly. Use Edit to change the name, image, description or price. These edits return the listing to admin review. A paused listing stays hidden until an admin resumes it.', '/vendor-preview', 'Preview the vendor dashboard']
   ]}
 ];
 
-export function results(topic, query) {
+export function results(topic, query, tr=x=>x) {
   const words = query.trim().toLowerCase().split(/\s+/);
   return topics.filter(group => !topic || group.name === topic).flatMap(group =>
     group.items.filter(([q,a]) => words.every(word =>
-      (group.name+' '+q+' '+a).toLowerCase().includes(word)
+      [group.name,q,a,tr(group.name),tr(q),tr(a)].join(' ').toLowerCase().includes(word)
     )).map(item => ({topic:group.name, item}))
   );
 }

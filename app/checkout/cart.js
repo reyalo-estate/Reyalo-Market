@@ -3,16 +3,16 @@ import { whatsappUrl } from '../../lib/contact.js';
 export const pieces = items => items.reduce((n,item)=>n+item.qty,0);
 export const total = items => items.reduce((n,item)=>n+Math.round(item.price*100)*item.qty,0)/100;
 
-export function enquiryLink(items, question) {
+export function enquiryLink(items, question,tr=x=>x) {
   const lines = items.map((item,index) =>
-    (index+1)+'. '+item.name+(item.sample?' (sample)':'')+((item.id||item._id)?' · ID '+(item.id||item._id):'')+
+    (index+1)+'. '+item.name+(item.sample?tr(' (sample)'):'')+((item.id||item._id)?' · ID '+(item.id||item._id):'')+
     ' — '+item.qty+' × '+money(item.price)+' = '+money(item.qty*item.price)
   );
   const text = [
-    'Hello Reyalo Market, please confirm availability and delivery for my cart.',
+    tr('Hello Reyalo Market, please confirm availability and delivery for my cart.'),
     '', ...lines, '',
-    'Products: '+items.length+' | Quantity: '+pieces(items),
-    'Estimated total: '+money(total(items)), question.trim()
+    tr('Products: ')+items.length+tr(' | Quantity: ')+pieces(items),
+    tr('Estimated total: ')+money(total(items)), question.trim()
   ].join('\n').trim();
   return whatsappUrl+'?text='+encodeURIComponent(text);
 }

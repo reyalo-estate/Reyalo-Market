@@ -1,0 +1,22 @@
+.modal{position:fixed;inset:0;margin:auto;width:min(820px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:0;padding:0;border-radius:22px;background:white;color:#153729;box-shadow:0 20px 70px #062c2750;text-align:left}
+.modal::backdrop{background:#04261e99;backdrop-filter:blur(4px)}
+.modal header,.modal section>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.modal header{padding:20px 24px;background:linear-gradient(115deg,#e1f7df,#f6fbef);position:sticky;top:0;z-index:1}
+.modal h2,.modal h3{margin:4px 0;font-size:21px}
+.modal small{display:block;color:#237049;font-size:13px}
+.modal header button{background:white;border:1px solid #c8e1d1;border-radius:50%;color:#125336;font-size:22px;width:36px;height:36px;padding:0;margin:0;flex:none}
+.modal form{display:grid;grid-template-columns:1.35fr 1fr;align-items:start;padding:24px;gap:22px;margin:0}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;min-width:0}
+.fields label{font-size:14px;font-weight:600;margin:0}
+.wide{grid-column:1/-1}
+.fields :is(input,select,textarea){display:block;width:100%;min-width:0;margin:6px 0 0;border:1px solid #b6cfc2;border-radius:10px;background:white;color:#132d21;font-weight:400;font-size:16px;padding:10px;outline-color:#088443}
+.modal section{min-width:0;background:#f4faf5;padding:16px;border-radius:16px;border:1px solid #deebdf;font-size:14px}
+.modal h3{font-size:17px}
+.modal section>div{padding:12px 0;border-bottom:1px solid #d5e4d7}
+.modal img{object-fit:contain;background:white;border-radius:8px}
+.modal span{flex:1;overflow-wrap:anywhere}
+.modal p{color:#486452;line-height:1.5;margin:12px 0}
+.modal [role=alert]{color:#992925}
+.modal section button{padding:13px 6px;width:100%;margin:0;background:#076137;color:white;border:0;border-radius:11px;font-weight:650}
+.modal button:disabled{opacity:.6}
+@media(max-width:700px){.modal form{grid-template-columns:minmax(0,1fr);padding:15px;gap:16px}.modal header{padding:13px}.modal h2{font-size:18px}.fields{gap:12px}.fields label:nth-child(-n+2){grid-column:1/-1}}

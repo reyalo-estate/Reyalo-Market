@@ -1,0 +1,58 @@
+'use client';
+import {useEffect,useRef,useState} from 'react';
+import {useText} from './Language';
+import {money,total} from '../app/checkout/cart';
+import {track} from '../lib/analytics';
+import s from './Delivery.module.css';
+
+export default function Delivery({items,user,close}){
+ const tr=useText(), ref=useRef(null), lock=useRef(false);
+ const [busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [saved,setSaved]=useState('');
+ const addresses=[...new Set([user.address,...(user.addresses||[])].filter(a=>a&&a.length<=320&&/\b[1-9]\d{5}\b/.test(a)))];
+ useEffect(()=>{
+   const dialog=ref.current,old=document.body.style.overflow;
+   dialog.showModal();document.body.style.overflow='hidden';
+   return ()=>{dialog.close();document.body.style.overflow=old};
+ },[]);
+ async function reserve(e){
+   e.preventDefault();
+   if(lock.current||!items.length)return;
+   const {phone,...delivery}=Object.fromEntries(new FormData(e.currentTarget));
+   lock.current=true;setBusy(true);setError('');
+   try{
+     const res=await fetch('/api/payments',{method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({phone,delivery,items:items.map(i=>({product:i._id||i.id,qty:i.qty,price:i.price}))})});
+     const result=await res.json();
+     if(!res.ok||!result._id)throw Error(result.error||'Could not start payment.');
+     track('begin_checkout',items);
+     location.assign('/buy?order='+encodeURIComponent(result._id));
+   }catch(err){setError(err.message);lock.current=false;setBusy(false)}
+ }
+ return <dialog ref={ref} className={s.modal} aria-labelledby="delivery-title" onCancel={e=>{e.preventDefault();if(!busy)close()}}>
+   <header><div><small>01 · {tr('Delivery details')}　→　02 · {tr('UPI payment')}</small>
+     <h2 id="delivery-title">{tr('Where should we deliver?')}</h2></div>
+     <button type="button" disabled={busy} aria-label={tr('Close')} onClick={close}>×</button></header>
+   <form onSubmit={reserve}>
+    <div className={s.fields}>
+     <label>{tr('Full name')}<input name="recipient" autoComplete="name" required maxLength={60} defaultValue={user.name} pattern=".*\S.*"/></label>
+     <label>{tr('Mobile number')}<input name="phone" autoComplete="tel" type="tel" inputMode="tel" required defaultValue={user.phone} pattern="(?:\+91[ ]?)?[0-9]{10}" placeholder="9876543210"/></label>
+     {addresses.length>0&&<label className={s.wide}>{tr('Saved address')}<select value={saved} onChange={e=>setSaved(e.target.value)}><option value="">{tr('Enter a new address')}</option>{addresses.map(a=><option key={a} value={a}>{a}</option>)}</select></label>}
+     <label className={s.wide}>{tr('House, street and locality')}<textarea key={saved} readOnly={!!saved} name="street" rows={2} required maxLength={saved?400:140} autoComplete="street-address" defaultValue={saved}/></label>
+     {!saved&&<>
+      <label>{tr('City / District')}<input required name="city" autoComplete="address-level2" maxLength={45}/></label>
+      <label>{tr('State')}<input required name="state" autoComplete="address-level1" maxLength={45}/></label>
+      <label>{tr('PIN code')}<input required name="pin" inputMode="numeric" autoComplete="postal-code" maxLength={6} pattern="[1-9][0-9]{5}"/></label>
+      <label>{tr('Landmark (optional)')}<input name="landmark" maxLength={60}/></label>
+     </>}
+    </div>
+    <section><h3>{tr('Order summary')}</h3>
+     {items.map(i=><div key={i._id||i.id}><img src={i.image||'/trolley.png'} width="40" height="40" alt=""/><span>{i.name}<small>{i.qty} × {money(i.price)}</small></span><b>{money(total([i]))}</b></div>)}
+     <div><strong>{tr('Total payable')}</strong><strong>{money(total(items))}</strong></div>
+     <p>{tr('Review your details before continuing to UPI. No money is deducted yet.')}</p>
+     {error&&<p role="alert">{tr(error)} <a href="/dashboard">{tr('My Account')}</a></p>}
+     <button disabled={busy||!items.length}>{busy?tr('Reserving items…'):tr('Continue to payment')+' · '+money(total(items))+' →'}</button>
+    </section>
+   </form>
+ </dialog>
+}

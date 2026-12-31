@@ -1,7 +1,11 @@
-﻿'use client';
+'use client';
+import {useText} from '../../components/Language';
+
 import SeoManager from './SeoManager';
 import VendorReview,{vendorStatus} from './VendorReview';
 import {useDialog,logoutDialog} from '../../components/ActionDialog';
+import {LanguageButton} from '../../components/Language';
+import Club from '../../components/Club';
 import Payments from '../../components/Payments';
 import ListingActions,{listingStatus} from '../../components/ListingActions';
 import {useRouter} from 'next/navigation';
@@ -12,11 +16,12 @@ import s from './admin.module.css';
 
 const money=n=>'₹'+n.toLocaleString('en-IN');
 const date=value=>new Date(value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
-const sections=['Dashboard','Reviews','Orders','Payments','Products','Categories','Vendors','Customers','Reports','SEO'];
+const sections=['Dashboard','Reviews','Orders','Payments','Products','Categories','Vendors','Customers','Reports','SEO','Business'];
 const colors=['#108354','#edae38','#68beb0','#df7469'];
 const day=86400000;
 
 function Graph({orders,now,days}) {
+  const tr=useText();
   const [metric,setMetric]=useState('Orders');
   const count=days===7?7:10;
   const values=Array(count).fill(0);
@@ -28,9 +33,9 @@ function Graph({orders,now,days}) {
   const points=values.map((v,i)=>[10+i*480/(count-1),145-130*v/max]);
   const line=points.map(p=>p.join(',')).join(' ');
   return <section className={s.panel}>
-    <div className={s.row}><h2>Order history</h2><select aria-label="Chart metric" value={metric} onChange={e=>setMetric(e.target.value)}><option>Units</option><option>Orders</option></select></div>
-    <small>Peak {Math.max(...values)} per interval</small>
-    <svg className={s.chart} viewBox="0 0 500 160" role="img" aria-label={metric+' by interval: '+values.join(', ')}>
+    <div className={s.row}><h2>{tr("Order history")}</h2><select aria-label={tr("Chart metric")} value={metric} onChange={e=>setMetric(e.target.value)}><option value="Units">{tr("Units")}</option><option value="Orders">{tr("Orders")}</option></select></div>
+    <small>{tr("Peak")} {Math.max(...values)} {tr("per interval")}</small>
+    <svg className={s.chart} viewBox="0 0 500 160" role="img" aria-label={tr(metric+' by interval: '+values.join(', '))}>
       <defs><linearGradient id="fillSales" x2="0" y2="1"><stop stopColor="#47bd76" stopOpacity=".4"/><stop offset="1" stopColor="#47bd76" stopOpacity=".03"/></linearGradient></defs>
       {[15,47,80,112,145].map(y=><path key={y} d={'M10 '+y+'h480'} stroke="#ddebe3" strokeDasharray="4 3"/>)}
       <polygon points={'10,145 '+line+' 490,145'} fill="url(#fillSales)"/>
@@ -42,6 +47,7 @@ function Graph({orders,now,days}) {
 }
 
 function Status({orders}) {
+  const tr=useText();
   let sum=0;
   const parts=['Shipped','Processing','Partially shipped'].map((label,i)=>{
     const n=orders.filter(o=>o.status===label).length;
@@ -49,13 +55,14 @@ function Status({orders}) {
     sum+=orders.length?n*100/orders.length:0;
     return {label,n,color:colors[i],arc:colors[i]+' '+start+'% '+sum+'%'};
   });
-  return <section className={s.panel}><h2>Orders by status</h2><div className={s.breakdown}>
-    <div className={s.ring} style={{background:sum?'conic-gradient('+parts.map(p=>p.arc).join(',')+')':'#e4eee7'}}><b>{orders.length}<small>Orders</small></b></div>
-    <div>{parts.map(p=><div key={p.label} className={s.legend}><i style={{background:p.color}}/>{p.label}<b>{p.n}</b></div>)}</div>
+  return <section className={s.panel}><h2>{tr("Orders by status")}</h2><div className={s.breakdown}>
+    <div className={s.ring} style={{background:sum?'conic-gradient('+parts.map(p=>p.arc).join(',')+')':'#e4eee7'}}><b>{orders.length}<small>{tr("Orders")}</small></b></div>
+    <div>{parts.map(p=><div key={p.label} className={s.legend}><i style={{background:p.color}}/>{tr(p.label)}<b>{tr(p.n)}</b></div>)}</div>
   </div></section>;
 }
 
 export default function Panel({demo=false,initialPage='Dashboard',users,products,orders,now,name}) {
+  const tr=useText();
   const ask=useDialog();
   const router=useRouter();
   useEffect(()=>{
@@ -98,14 +105,14 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
   }
   const match=(...values)=>values.join(' ').toLowerCase().includes(q.trim().toLowerCase());
   function table(title,headers,rows,more) {
-    return <section className={s.panel}><div className={s.row}><h2>{title}</h2>{more&&<button onClick={()=>go(more)}>See all →</button>}</div>
-      <div className={s.scroll}><table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead>
-      <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{v}</td>)}</tr>)}</tbody></table></div>
-      {!rows.length&&<p>No matching records.</p>}</section>
+    return <section className={s.panel}><div className={s.row}><h2>{tr(title)}</h2>{more&&<button onClick={()=>go(more)}>{tr("See all →")}</button>}</div>
+      <div className={s.scroll}><table><thead><tr>{headers.map(h=><th key={h}>{tr(h)}</th>)}</tr></thead>
+      <tbody>{rows.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{tr(v)}</td>)}</tr>)}</tbody></table></div>
+      {!rows.length&&<p>{tr("No matching records.")}</p>}</section>
   }
   function orderTable(list,short=false){
     return table(short?'Recent orders':'Orders',['Order ID','Customer','Amount','Status','Date',...short?[]:['Items']],
-      list.map(o=>[o._id.slice(-8),o.name,money(o.total),<em>{o.status}</em>,date(o.createdAt),...short?[]:[
+      list.map(o=>[o._id.slice(-8),o.name,money(o.total),<em>{tr(o.status)}</em>,date(o.createdAt),...short?[]:[
         o.items.map(i=>i.name+' × '+i.qty).join(', ')
       ]]),short?'Orders':null)
   }
@@ -118,40 +125,41 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
   const metrics=[['Orders','Total orders',recent.length,'Last '+days+' days'],['Customers','Total customers',customers.length,'All accounts'],['Vendors','Active vendors',vendors.filter(v=>v.approved).length,'Approved accounts'],['Products','Live products',products.filter(p=>p.approved&&!p.paused).length,'Approved listings']];
   return <div className={s.shell}>
     <aside className={s.side}>
-      <a href="/" className={s.logo}><img src="/trolley.png" alt=""/>Reyalo <b>Market</b></a>
-      <nav>{sections.filter(p=>!demo||!['Payments','SEO'].includes(p)).map(p=><button key={p} aria-current={!searching&&page===p?'page':undefined} onClick={()=>go(p)}><Icon name={p==='SEO'?'Search':p==='Reviews'?'Bell':p}/>{p}{p==='Reviews'&&<em>{waiting}</em>}</button>)}</nav>
-      <div className={s.promo}><img src="/trolley.png" width="76" alt=""/><h2>Reyalo Market</h2><p>Explore the storefront from a shopper’s perspective.</p><a href="/">Visit store →</a></div>
+      <a href="/" className={s.logo}><img src="/trolley.png" alt=""/>{tr("Reyalo")} <b>{tr("Market")}</b></a>
+      <nav>{sections.filter(p=>!demo||!['Payments','SEO','Business'].includes(p)).map(p=><button key={p} aria-current={!searching&&page===p?'page':undefined} onClick={()=>go(p)}><Icon name={p==='Business'?'Payments':p==='SEO'?'Search':p==='Reviews'?'Bell':p}/>{tr(p)}{p==='Reviews'&&<em>{waiting}</em>}</button>)}</nav>
+      <div className={s.promo}><img src="/trolley.png" width="76" alt=""/><h2>{tr("Reyalo Market")}</h2><p>{tr("Explore the storefront from a shopper’s perspective.")}</p><a href="/">{tr("Visit store →")}</a></div>
     </aside>
     <div className={s.workspace}>
       <header className={s.bar}>
-        <label><Icon name="Search"/><input type="search" placeholder="Search orders, products or people" aria-label="Search marketplace" value={q} onChange={e=>setQ(e.target.value)}/></label>
-        <button title="Pending reviews" aria-label="Pending reviews" onClick={()=>go('Reviews')}><Icon name="Bell"/>{waiting}</button>
-        <strong><b>{(name||'RM').slice(0,2).toUpperCase()}</b><span>{name}</span></strong>
-        {demo?<a href="/admin">Sign in</a>:<button title="Logout" aria-label="Logout" onClick={logout}><Icon name="Logout"/></button>}
+        <label><Icon name="Search"/><input type="search" placeholder={tr("Search orders, products or people")} aria-label={tr("Search marketplace")} value={q} onChange={e=>setQ(e.target.value)}/></label>
+        <button title={tr("Pending reviews")} aria-label={tr("Pending reviews")} onClick={()=>go('Reviews')}><Icon name="Bell"/>{waiting}</button>
+        <strong><b>{tr((name||'RM').slice(0,2).toUpperCase())}</b><span>{name}</span></strong>
+        {demo?<a href="/admin">{tr("Sign in")}</a>:<button title={tr("Logout")} aria-label={tr("Logout")} onClick={logout}><Icon name="Logout"/></button>}
       </header>
       <div className={s.content}>
-        <div className={s.heading}><div><h1>{searching?'Search results':home?'Welcome back, '+name+'!':page}</h1>
-          <small>{demo?'Demo data · Live changes disabled':'Reyalo Market · Admin'}</small></div>
-          {(home||report||page==='Orders')&&!searching&&<div className={s.row}><select aria-label="Order period" value={days} onChange={e=>setDays(+e.target.value)}>{[7,30,90,365].map(d=><option value={d} key={d}>Last {d} days</option>)}</select>
-          <button className={s.primary} onClick={exportReport}><Icon name="Export"/>Export report</button></div>}
+        <div className={s.heading}><LanguageButton/><div><h1>{searching?tr('Search results'):home?tr('Welcome back, '+name+'!'):tr(page)}</h1>
+          <small>{demo?tr('Demo data · Live changes disabled'):tr('Reyalo Market · Admin')}</small></div>
+          {(home||report||page==='Orders')&&!searching&&<div className={s.row}><select aria-label={tr("Order period")} value={days} onChange={e=>setDays(+e.target.value)}>{[7,30,90,365].map(d=><option value={d} key={d}>{tr("Last")} {d} {tr("days")}</option>)}</select>
+          <button className={s.primary} onClick={exportReport}><Icon name="Export"/>{tr("Export report")}</button></div>}
         </div>
+        {!demo&&!searching&&page==='Business'&&<Club role="admin" products={products}/>}
         {!demo&&!searching&&page==='SEO'&&<SeoManager products={products}/>}
         {(home||report)&&<>
-          <div className={s.metrics}>{metrics.map(([icon,label,value,hint])=><section key={icon} className={s.panel}><i><Icon name={icon}/></i><div>{label}<strong>{value}</strong><small>{hint}</small></div></section>)}</div>
+          <div className={s.metrics}>{metrics.map(([icon,label,value,hint])=><section key={icon} className={s.panel}><i><Icon name={icon}/></i><div>{tr(label)}<strong>{tr(value)}</strong><small>{tr(hint)}</small></div></section>)}</div>
           <div className={s.charts}><Graph orders={recent} days={days} now={now}/><Status orders={recent}/>
-            <section className={s.panel}><h2>Quick actions</h2>{[['Reviews','Review requests'],['Vendors','Manage vendors'],['Orders','Order history'],['Reports','View reports']].map(([p,label])=><button className={s.quick} key={p} onClick={()=>go(p)}><Icon name={p==='Reviews'?'Bell':p}/>{label}</button>)}</section>
+            <section className={s.panel}><h2>{tr("Quick actions")}</h2>{[['Reviews','Review requests'],['Vendors','Manage vendors'],['Orders','Order history'],['Reports','View reports']].map(([p,label])=><button className={s.quick} key={p} onClick={()=>go(p)}><Icon name={p==='Reviews'?'Bell':p}/>{tr(label)}</button>)}</section>
           </div>
           <div className={s.lower}>{orderTable(recent.slice(0,5),true)}
-          <section className={s.panel}><div className={s.row}><h2>Top selling products</h2><button onClick={()=>go('Products')}>Products →</button></div>
-          {!top.length&&<p>No sales in this period.</p>}
+          <section className={s.panel}><div className={s.row}><h2>{tr("Top selling products")}</h2><button onClick={()=>go('Products')}>{tr("Products →")}</button></div>
+          {!top.length&&<p>{tr("No sales in this period.")}</p>}
           {top.slice(0,5).map(({name,product:p,count},i)=><div className={s.seller} key={i}>
             {p?.sample?<i style={{backgroundPosition:(p.tile%4)*100/3+'% '+Math.floor(p.tile/4)*100/3+'%'}}/>:<img src={p?.image||'/trolley.png'} alt=""/>}
-            <div>{name}<small>{p?.category}</small></div><em>{count} sold</em></div>)}</section></div>
+            <div>{name}<small>{tr(p?.category)}</small></div><em>{count} {tr("sold")}</em></div>)}</section></div>
         </>}
         {!demo&&(home||show('Orders')||page==='Vendors'||page==='Payments')&&<Payments role="admin"/>}
     {show('Orders')&&orderTable((searching?orders:recent).filter(o=>match(o.name,o._id,o.status,...o.items.map(i=>i.name))))}
-        {!searching&&page==='Products'&&<div><select aria-label="Product status" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>
-          {['All','Live','Pending','Paused','Sample','Hidden sample'].map(f=><option key={f}>{f}</option>)}
+        {!searching&&page==='Products'&&<div><select aria-label={tr("Product status")} value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}>
+          {['All','Live','Pending','Paused','Sample','Hidden sample'].map(f=><option key={f} value={f}>{tr(f)}</option>)}
         </select></div>}
         {(show('Products')||show('Reviews'))&&table((page==='Reviews'&&!searching?'Products awaiting review (':'Products (')+visibleProducts.length+')',
           ['Name','Category','Price','Stock','Vendor','Status','Actions'],
@@ -164,10 +172,10 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
               {p.name}
             </span>;
             return [
-              isPending(p)?<ListingActions {...actions}>{item}</ListingActions>:p.paused||p.hidden?item:<a href={'/product/'+p._id}>{item}</a>,
+              isPending(p)?<ListingActions {...actions}>{tr(item)}</ListingActions>:p.paused||p.hidden?item:<a href={'/product/'+p._id}>{tr(item)}</a>,
               p.category,money(p.price),p.stock??'—',
               vendor?<span>{vendor.storeName||vendor.name}{isPending(p)&&<small style={{display:'block'}}>{vendor.email}</small>}</span>:'—',
-              <em>{demo?(p.approved?'Live':'Pending'):listingStatus(p)}{p.paused&&isPending(p)?' · Pending':''}</em>,
+              <em>{demo?(p.approved?tr('Live'):tr('Pending')):tr(listingStatus(p))}{p.paused&&isPending(p)?tr(' · Pending'):''}</em>,
               <ListingActions {...actions}/>
             ];
           }))}
@@ -180,7 +188,7 @@ export default function Panel({demo=false,initialPage='Dashboard',users,products
           ['Store / Owner','Email','Phone','Address','Products','Status','Actions'],
           vendors.filter(v=>(searching||page!=='Reviews'||vendorStatus(v)==='Pending')&&match(v.name,v.email,v.storeName,v.phone)).map(v=>[
             <button className={s.vendorName} onClick={()=>document.getElementById('vendor-details-'+v._id)?.click()}>{v.storeName||v.name}{v.storeName&&<small style={{display:'block'}}>{v.name}</small>}</button>,
-            v.email,v.phone||'—',[v.address,v.city,v.state,v.pinCode].filter(Boolean).join(', ')||'—',products.filter(p=>p.vendor===v._id).length,<em>{vendorStatus(v)}</em>,
+            v.email,v.phone||'—',[v.address,v.city,v.state,v.pinCode].filter(Boolean).join(', ')||'—',products.filter(p=>p.vendor===v._id).length,<em>{tr(vendorStatus(v))}</em>,
             <VendorReview key={v._id+'-'+v.__v} vendor={v} demo={demo} count={products.filter(p=>p.vendor===v._id).length}/>
           ]))}
         {show('Customers')&&table('Customers',['Name','Mobile','Email','Delivery address','Account ID'],customers.filter(u=>match(u.name,u.email,u.phone,u._id)).map(u=>[u.name,u.phone||'—',u.email||'—',u.address||'—',u._id]))}

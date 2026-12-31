@@ -1,4 +1,7 @@
-﻿'use client';
+'use client';
+import {useText} from '../components/Language';
+
+import {useLanguage} from '../components/Extras';
 import Image from 'next/image';
 import {productPath} from '../lib/seo';
 import { useProductReturn, rememberProduct } from '../lib/productReturn';
@@ -21,9 +24,10 @@ const banners = new Map([
   ['Deals', [8, 'Special offers', 'Explore savings across every category.', 'M4 20 20 4M10 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm10 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z']]
 ]);
 function CatalogHeading({ view, q, category }) {
+  const tr=useText();
   const title = view === 'wishlist' ? 'Wishlist' : view === 'deals' ? 'Deals' : q ? 'Search results for ' + q : category;
   const [tile, label, description, icon] = banners.get(title) || [];
-  if (tile === undefined) return <section className="hero"><h1>{title}</h1></section>;
+  if (tile === undefined) return <section className="hero"><h1>{tr(title)}</h1></section>;
   return <section className={styles.banner}>
     <svg className={styles.sweep} viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
       <path fill="#9bdb73" d="M0 0H625C548 33 583 157 430 180H0Z"/>
@@ -34,10 +38,10 @@ function CatalogHeading({ view, q, category }) {
     <div className={styles.copy}>
       <div className={styles.kicker}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon}/></svg>
-        {label}
+        {tr(label)}
       </div>
-      <h1>{title}</h1>
-      <p>{description}</p>
+      <h1>{tr(title)}</h1>
+      <p>{tr(description)}</p>
     </div>
     <div className={styles.leaves} aria-hidden="true"/>
     <svg className={styles.spark} viewBox="0 0 50 50" aria-hidden="true">
@@ -49,8 +53,10 @@ function CatalogHeading({ view, q, category }) {
   </section>;
 }
 
-export default function Catalog({ q, view, category, all, initialFilter }) {
+export default function Catalog({ promotion,q, view, category, all, initialFilter }) {
+  const tr=useText();
 
+  const t=useLanguage();
   const isHome = !view && !q && category === 'All';
   const [homeFilter, setHomeFilter] = useState(initialFilter || 'All');
   function selectFilter(value) {
@@ -68,13 +74,14 @@ export default function Catalog({ q, view, category, all, initialFilter }) {
   const shown = all.filter(p =>
     (view !== 'wishlist' || wishlist.includes(p._id)) &&
     (view !== 'deals' || p.originalPrice > p.price) &&
-    (cat === 'All' || p.category === cat) && [p.name, p.category, p.description].join(' ').toLowerCase().includes(q.toLowerCase()));
+    (cat === 'All' || p.category === cat) && [p.name, p.category, p.description,tr(p.category),tr(p.description)].join(' ').toLowerCase().includes(q.toLowerCase()));
   return <MotionConfig reducedMotion="user">
     {isHome ? <Hero /> : view === 'wishlist' ? <WishlistBanner count={loading ? null : shown.length}/> : <CatalogHeading view={view} q={q} category={category} />}
+    {promotion&&<a href={promotion.href} style={{display:'block',padding:14,textAlign:'center',background:'#ebf9e6',color:'#06562b',fontWeight:700,borderRadius:12}}>{promotion.title} · ₹{promotion.price} →</a>}
     {isHome && <div id="products" className="chips">{['All', ...new Set(all.map(p => p.category))].map(c =>
-      <button key={c} className={c === cat ? 'on' : ''} onClick={() => selectFilter(c)}>{c}</button>)}</div>}
-    {error && <p role="alert">{error}</p>}
-    {loading ? <p className="list-loading">Loading wishlist…</p> : !shown.length && <p>{view === 'wishlist' ? 'Tap the heart on a product to save it here.' : view === 'deals' ? 'No deals available right now.' : 'No products found.'}</p>}
+      <button key={c} className={c === cat ? 'on' : ''} onClick={() => selectFilter(c)}>{tr(c)}</button>)}</div>}
+    {error && <p role="alert">{tr(error)}</p>}
+    {loading ? <p className="list-loading">{tr("Loading wishlist…")}</p> : !shown.length && <p>{view === 'wishlist' ? tr('Tap the heart on a product to save it here.') : view === 'deals' ? tr('No deals available right now.') : tr('No products found.')}</p>}
     <div className={styles.grid}>{shown.map(p => {
       const saved = wishlist.includes(p._id);
       const discount = p.originalPrice > p.price && Math.round(100 * (1 - p.price / p.originalPrice));
@@ -84,7 +91,7 @@ export default function Catalog({ q, view, category, all, initialFilter }) {
             style={{backgroundPosition: (p.tile % 4 * 100 / 3) + '% ' + (Math.floor(p.tile / 4) * 100 / 3) + '%'}}/> :
             p.image?.startsWith('/api/media/')?<Image src={p.image} width={400} height={400} sizes="(max-width: 740px) 45vw, (max-width: 1460px) 22vw, 340px" alt={p.name}/>:
             <img src={p.image || '/trolley.png'} alt={p.name} loading="lazy" />}
-          {discount > 0 && <span>{discount}% OFF</span>}
+          {discount > 0 && <span>{discount}{tr("% OFF")}</span>}
           <button aria-label={(saved ? 'Remove from wishlist: ' : 'Save to wishlist: ') + p.name}
             aria-pressed={saved} onClick={() => toggleWishlist(p._id)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill={saved ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -93,15 +100,15 @@ export default function Catalog({ q, view, category, all, initialFilter }) {
           </button>
         </div>
         <div className={styles.info}>
-          <small>{p.category}{p.sample && ' · Sample'}</small>
+          <small>{tr(p.category)}{p.sample?tr(' · Sample'):tr(' · '+(p.bv||0)+' BV')}</small>
           <h3><a onClick={rememberProduct} href={productPath(p)}>{p.name}</a></h3>
-          <p>{p.description}</p>
+          <p>{tr(p.description)}</p>
           <div><strong>₹{p.price}</strong>{discount > 0 && <del>₹{p.originalPrice}</del>}</div>
           <section className={styles.buy}>
           <button disabled={checking || (!p.sample && !p.stock)} onClick={() => add(p)}>
-            {!p.sample && !p.stock ? 'Out of stock' : added === p._id ? 'Added to Cart' : 'Add to Cart'}
+            {!p.sample && !p.stock ? t('Out of stock','स्टॉक में नहीं') : added === p._id ? tr('Added to Cart') : t('Add to Cart','कार्ट में जोड़ें')}
           </button>
-          {(p.sample||p.stock>0)&&<button onClick={()=>location.assign('/buy?product='+p._id)}>Buy Now</button>}
+          {(p.sample||p.stock>0)&&<button onClick={()=>location.assign('/buy?product='+p._id)}>{tr("Buy Now")}</button>}
           </section>
         </div>
       </motion.article>;

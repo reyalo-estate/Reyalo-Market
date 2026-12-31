@@ -1,4 +1,6 @@
-﻿'use client';
+'use client';
+import {useText} from '../../components/Language';
+
 import { whatsappUrl } from '../../lib/contact.js';
 
 import { useState } from 'react';
@@ -6,22 +8,23 @@ import { topics, results } from './topics';
 import s from './faq.module.css';
 
 export default function Questions() {
+  const tr=useText();
   const [topic,setTopic] = useState('');
   const [query,setQuery] = useState('');
-  const matches = results(topic,query);
+  const matches = results(topic,query,tr);
   function choose(name) {
     setTopic(name);
     setQuery('');
   }
   return <div className={s.page}>
     <section className={s.hero}>
-      <div className={s.eyebrow}>Reyalo Market · Help centre</div>
-      <h1>Frequently asked questions</h1>
+      <div className={s.eyebrow}>{tr("Reyalo Market · Help centre")}</div>
+      <h1>{tr("Frequently asked questions")}</h1>
       <label className={s.search}>
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/>
         </svg>
-        <input type="search" aria-label="Search FAQs" value={query} placeholder="Search for a topic, like delivery or WhatsApp" onChange={e=>{setTopic('');setQuery(e.target.value);}}/>
+        <input type="search" aria-label={tr("Search FAQs")} value={query} placeholder={tr("Search for a topic, like delivery or WhatsApp")} onChange={e=>{setTopic('');setQuery(e.target.value);}}/>
       </label>
       <svg className={s.art} viewBox="0 0 280 200" aria-hidden="true">
         <circle cx="145" cy="106" r="98" fill="#ffffff0c" stroke="#ffffff40"/>
@@ -35,29 +38,29 @@ export default function Questions() {
     </section>
     <div className={s.layout}>
       <aside>
-        <h2>Browse topics</h2>
+        <h2>{tr("Browse topics")}</h2>
         <div className={s.tabs}>
           {[{name:'',items:results('','')},...topics].map(group=>
             <button key={group.name} aria-pressed={topic===group.name} onClick={()=>choose(group.name)}>
-              {group.name||'All questions'}<span>{group.items.length}</span>
+              {tr(group.name||'All questions')}<span>{group.items.length}</span>
             </button>)}
         </div>
       </aside>
       <section className={s.answers}>
-        <div className={s.row}><h2>{query.trim()?'Search results':topic||'All questions'}</h2>
-          <span role="status">{matches.length} {matches.length===1?'question':'questions'}</span>
+        <div className={s.row}><h2>{query.trim()?tr('Search results'):tr(topic||'All questions')}</h2>
+          <span role="status">{matches.length} {matches.length===1?tr('question'):tr('questions')}</span>
         </div>
         {matches.map(({topic:group,item:[question,answer,url,label]})=>
           <details key={question}>
-            <summary>{question}</summary>
-            <div><small>{group}</small><p>{answer}</p>{url&&<a href={url}>{label} →</a>}</div>
+            <summary>{tr(question)}</summary>
+            <div><small>{tr(group)}</small><p>{tr(answer)}</p>{url&&<a href={url}>{tr(label)} →</a>}</div>
           </details>)}
-        {!matches.length&&<div className={s.empty}><p>No matches. Try “cart”, “delivery” or “vendor”.</p><button onClick={()=>choose('')}>Show all questions</button></div>}
+        {!matches.length&&<div className={s.empty}><p>{tr("No matches. Try “cart”, “delivery” or “vendor”.")}</p><button onClick={()=>choose('')}>{tr("Show all questions")}</button></div>}
       </section>
     </div>
     <section className={s.help}>
-      <div><h2>Still have a question?</h2><p>Chat with Reyalo Market on WhatsApp.</p></div>
-      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">Ask on WhatsApp ↗</a>
+      <div><h2>{tr("Still have a question?")}</h2><p>{tr("Chat with Reyalo Market on WhatsApp.")}</p></div>
+      <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">{tr("Ask on WhatsApp ↗")}</a>
     </section>
   </div>;
 }

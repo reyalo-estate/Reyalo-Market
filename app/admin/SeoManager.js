@@ -1,4 +1,6 @@
 'use client';
+import {useText} from '../../components/Language';
+
 import {useState,useEffect} from 'react';
 import {categories} from '../../lib/categories';
 import {absolute,categoryPath,defaults,indexable,productPath} from '../../lib/seo';
@@ -6,6 +8,7 @@ import s from './admin.module.css';
 import css from './seo.module.css';
 
 export default function SeoManager({products}){
+  const tr=useText();
   const [key,select]=useState('home'),[settings,setSettings]=useState(null);
   const [status,setStatus]=useState(''),[map,setMap]=useState(null);
   useEffect(()=>{
@@ -26,20 +29,21 @@ export default function SeoManager({products}){
   const page=pages.find(p=>p.key===key)||pages[0];
   const missing=published.filter(p=>!p.image||!p.description||!p.name);
   return <section className={s.panel+' '+css.wrap}>
-    <h2>Search appearance</h2>
-    <p><a href="/sitemap.xml" target="_blank" rel="noreferrer">Sitemap ↗</a> · {map||'Checking…'} · <a href="/merchant.xml" target="_blank" rel="noreferrer">Merchant feed ↗</a></p>
-    <p>{published.length} live products · {missing.length} missing a name, description or image</p>
+    <h2>{tr("Search appearance")}</h2>
+    <p><a href="/sitemap.xml" target="_blank" rel="noreferrer">{tr("Sitemap ↗")}</a> · {tr(map||'Checking…')} · <a href="/merchant.xml" target="_blank" rel="noreferrer">{tr("Merchant feed ↗")}</a></p>
+    <p>{published.length} {tr("live products ·")} {missing.length} {tr("missing a name, description or image")}</p>
     {missing.map(p=><p key={p._id}>{p.name||p._id} · {[!p.name&&'Name',!p.description&&'Description',!p.image&&'Image'].filter(Boolean).join(', ')}</p>)}
     {settings&&<>
-      <label>Choose a page<select value={page.key} onChange={e=>{select(e.target.value);setStatus('')}}>
-        {pages.map(p=><option key={p.key} value={p.key}>{p.label}</option>)}
+      <label>{tr("Choose a page")}<select value={page.key} onChange={e=>{select(e.target.value);setStatus('')}}>
+        {pages.map(p=><option key={p.key} value={p.key}>{tr(p.label)}</option>)}
       </select></label>
       <Editor key={page.key} page={page} saved={settings[page.key]||{}} update={row=>setSettings(old=>({...old,[row._id]:row}))} notify={setStatus}/>
     </>}
-    <p role="status">{status}</p>
+    <p role="status">{tr(status)}</p>
   </section>;
 }
 function Editor({page,saved,update,notify}){
+  const tr=useText();
   const base=defaults(page);
   const [data,set]=useState(saved),[busy,setBusy]=useState(false);
   const field=k=>({value:data[k]||'',onChange:e=>{set({...data,[k]:e.target.value});notify('')}});
@@ -53,14 +57,14 @@ function Editor({page,saved,update,notify}){
     }catch(e){notify(e.message||'Unable to save.')}finally{setBusy(false)}
   }
   return <form onSubmit={save}>
-    <p>Leave a field blank to use automatic text. Custom titles stay fixed when prices change.</p>
-    <label>Page title<input maxLength={120} placeholder={base.title} {...field('title')}/></label>
-    <label>Meta description<textarea maxLength={320} rows={3} placeholder={base.description} {...field('description')}/></label>
-    {page.key==='home'&&<label>Google verification token (content value only)<input maxLength={200} {...field('verification')}/></label>}
-    <div className={css.preview}><small>Search preview · {absolute(page.path)}</small>
-      <h3><a href={page.path} target="_blank" rel="noreferrer">{data.title||base.title}</a></h3>
-      <p>{data.description||base.description}</p>
+    <p>{tr("Leave a field blank to use automatic text. Custom titles stay fixed when prices change.")}</p>
+    <label>{tr("Page title")}<input maxLength={120} placeholder={tr(base.title)} {...field('title')}/></label>
+    <label>{tr("Meta description")}<textarea maxLength={320} rows={3} placeholder={tr(base.description)} {...field('description')}/></label>
+    {page.key==='home'&&<label>{tr("Google verification token (content value only)")}<input maxLength={200} {...field('verification')}/></label>}
+    <div className={css.preview}><small>{tr("Search preview ·")} {absolute(page.path)}</small>
+      <h3><a href={page.path} target="_blank" rel="noreferrer">{tr(data.title||base.title)}</a></h3>
+      <p>{tr(data.description||base.description)}</p>
     </div>
-    <button className={s.primary} disabled={busy}>{busy?'Saving…':'Save SEO settings'}</button>
+    <button className={s.primary} disabled={busy}>{busy?tr('Saving…'):tr('Save SEO settings')}</button>
   </form>;
 }

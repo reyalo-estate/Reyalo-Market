@@ -1,3 +1,5 @@
+import {isHindi} from '../lib/locale';
+import {LanguageProvider} from '../components/Language';
 import Analytics from '../components/Analytics';
 import {origin} from '../lib/seo';
 import ActionDialog from '../components/ActionDialog';
@@ -14,7 +16,8 @@ export const metadata={
   twitter:{card:'summary_large_image',title,description,images:[image]}
 };
 export default function Layout({ children }) {
-  return <html lang="en"><body id="top"><Analytics/><ActionDialog><SiteFrame>{children}</SiteFrame></ActionDialog></body></html>;
+  const hi=isHindi();
+  return <html lang={hi?'hi':'en'}><body id="top"><LanguageProvider initial={hi}><Analytics/><ActionDialog><SiteFrame>{children}</SiteFrame></ActionDialog></LanguageProvider></body></html>;
 }
 
 

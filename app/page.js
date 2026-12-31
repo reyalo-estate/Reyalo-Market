@@ -1,7 +1,9 @@
 export const dynamic='force-dynamic';
 import {permanentRedirect} from 'next/navigation';
-import {absolute,categoryPath,defaults,meta} from '../lib/seo';
 import {settings} from '../lib/seoSettings';
+import mongoose from 'mongoose';
+import {productPath} from '../lib/seo';
+import {absolute,categoryPath,defaults,meta} from '../lib/seo';
 import Structured from '../components/Structured';
 import {releaseExpired} from '../lib/reservations';
 import { db } from '../lib/server';
@@ -33,7 +35,9 @@ export default async function Home({ searchParams }) {
   await db();
   await releaseExpired();
   const products = JSON.parse(JSON.stringify(await listings()));
-  return <>{!q&&!view&&<Structured data={{"@context":"https://schema.org","@graph":[{"@type":"Organization",name:"Reyalo Market",url:absolute("/"),logo:absolute("/trolley.png")},{"@type":"WebSite",name:"Reyalo Market",url:absolute("/")}]}}/>}<Catalog all={products} initialFilter={first(searchParams.filter)} key={JSON.stringify([q, view, category])} q={q} view={view} category={category} /></>;
+  const banner=!q&&!view&&category==='All'?await mongoose.connection.db.collection('marketPlan').findOne({_id:'banner'}):null;
+  const featured=banner?.product&&products.find(p=>p._id===String(banner.product));
+  return <>{!q&&!view&&<Structured data={{"@context":"https://schema.org","@graph":[{"@type":"Organization",name:"Reyalo Market",url:absolute("/"),logo:absolute("/trolley.png")},{"@type":"WebSite",name:"Reyalo Market",url:absolute("/")}]}}/>}<Catalog promotion={featured?{href:productPath(featured),title:banner.title,price:featured.price}:null} all={products} initialFilter={first(searchParams.filter)} key={JSON.stringify([q, view, category])} q={q} view={view} category={category} /></>;
 }
 
 

@@ -1,4 +1,6 @@
 'use client';
+import {useText} from './Language';
+
 import {useEffect,useState} from 'react';
 import {allowed,gaId} from '../lib/analytics';
 
@@ -18,11 +20,12 @@ export default function Analytics(){
   return null;
 }
 export function AnalyticsChoice(){
+  const tr=useText();
   const [enabled,setEnabled]=useState(false);
   useEffect(()=>setEnabled(allowed()),[]);
   if(!gaId)return null;
-  return <section><h2>Optional analytics</h2>
-    <p>Allow Google Analytics cookies to measure visits, product views, cart additions and verified purchases on this browser. You can change this choice here.</p>
-    <button onClick={()=>{localStorage.setItem('reyalo.analytics',enabled?'no':'yes');location.reload()}}>{enabled?'Disable analytics':'Allow analytics'}</button>
+  return <section><h2>{tr("Optional analytics")}</h2>
+    <p>{tr("Allow Google Analytics cookies to measure visits, product views, cart additions and verified purchases on this browser. You can change this choice here.")}</p>
+    <button onClick={()=>{localStorage.setItem('reyalo.analytics',enabled?'no':'yes');location.reload()}}>{enabled?tr('Disable analytics'):tr('Allow analytics')}</button>
   </section>
 }
